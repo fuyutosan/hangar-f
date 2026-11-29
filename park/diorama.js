@@ -4,7 +4,7 @@
    黒くしない：空はCSSのグラデ（canvasは透過）、霧＝地平線の色、光は半球光＋平行光1灯、灯りは自発光。 */
 import * as THREE from 'three';
 import { lawnTex, pavingTex, strataTex, signTex, glowTex, guestTex, cv, tex, rr } from './dio-tex.js';
-import { building, construction, gateHangar, parkGate, radioTower, tree, pixelSprite, mats, blob, applySeason, celebration, treeTops } from './dio-build.js';
+import { building, construction, gateHangar, parkGate, radioTower, tree, pixelSprite, mats, blob, applySeason, celebration, treeTops, treeTint } from './dio-build.js';
 
 const D2R = Math.PI / 180;
 const QUAD = { play: [-1, 1], view: [1, 1] }; // 手前左＝遊ぶ・手前右＝鑑賞（奥の2面はガレージ）
@@ -121,7 +121,8 @@ export async function createDiorama(canvas, opt) {
   const balloons = items.map(it => it.g.userData.balloon).filter(Boolean); // HOT・NEW のアドバルーン
   // 管制塔（X）＝園の真ん中。おみやげ屋＝門の左どなり。事務所（相談）＝奥の右のガレージ
   const towerW = data.works.find(w => w.kind === 'tower');
-  if (towerW) { const t = radioTower(towerW); t.position.set(0, 0, 0); scene.add(t); items.push({ w: towerW, g: t, base: t.position.clone() }); }
+  let towerG = null;
+  if (towerW) { const t = radioTower(towerW); towerG = t; t.position.set(0, 0, 0); scene.add(t); items.push({ w: towerW, g: t, base: t.position.clone() }); }
   const SPOTS = { shop: [-(FIRST + shopPlot[0] * STEP), FIRST + shopPlot[1] * STEP], office: [5.4, -(HALF - 5.6)] };
   for (const w of data.works) if (SPOTS[w.spot]) {
     const g = building(w, false); g.position.set(SPOTS[w.spot][0], 0, SPOTS[w.spot][1]); g.userData.s = 1; scene.add(g);
@@ -151,6 +152,41 @@ export async function createDiorama(canvas, opt) {
   const season = opt.season || { kind: 'green', p: 0 };
   applySeason(season.kind, season.p);
   let snow = null;
+
+  /* ---------- 3Dの素材（木・クレーン・管制塔・作りかけの機体）。動き出してから読み、読めた物から積み木の形と入れ替える ---------- */
+  let gone = false; const extra = []; // extra＝あとから足した形と絵（片付けるときに捨てる）
+  const models = navigator.connection?.saveData ? Promise.resolve(null) : import('./dio-models.js').then(async K => {
+    const keep = M => { extra.push(M.geo, M.mat, M.mat.map); return M; }, swap = (name, fn) => K.load(name).then(M => { if (gone) { M.geo.dispose(); M.mat.map?.dispose(); M.mat.dispose(); return; } fn(keep(M)); }).catch(e => console.warn('素材を読めなかったので 元の形のまま:', name, e));
+    await Promise.all([
+      swap('tree', M => { // 木：季節の色ごとにまとめて1回で描く
+        const by = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s3 = new THREE.Vector3();
+        for (const top of treeTops) { const k = treeTint(top) || ''; (by.get(k) || by.set(k, []).get(k)).push(top.parent); }
+        for (const [k, arr] of by) {
+          let mat = M.mat; if (k) { mat = K.tintLeaves(M.mat, k); extra.push(mat, mat.map); }
+          const im = new THREE.InstancedMesh(M.geo, mat, arr.length);
+          arr.forEach((g, i) => { const s = g.scale.x * 1.9, sy = s * (.9 + (i % 5) * .06); m4.compose(p.set(g.position.x, -M.box.min.y * sy, g.position.z), q.setFromAxisAngle(up, i * 2.4), s3.set(s, sy, s)).multiply(M.matrix); im.setMatrixAt(i, m4); g.visible = false; });
+          im.instanceMatrix.needsUpdate = true; scene.add(im);
+        }
+      }),
+      swap('crane', M => { // クレーン：柱を軸に ゆっくり回る。てっぺんの赤い灯りは残す
+        const H = 10.5, sc = H / (M.box.max.y - M.box.min.y), [cx, cz] = K.footCenter(M), o = K.stand(M, sc, cx, cz);
+        for (const c of site.crane.children) if (c !== site.jib) c.visible = false;
+        for (const c of site.jib.children) if (c !== site.beam && c !== site.beacon) c.visible = false;
+        o.position.y = -site.jib.position.y; site.jib.add(o);
+        const ty = H - site.jib.position.y + .15; site.beacon.position.set(0, ty, 0); site.beam.position.set(0, ty + .05, 0);
+      }),
+      swap('plane-wip', M => { // 作りかけの機体：布をかぶった形と足場をしまって 台に載った機体を置く
+        for (const c of site.wip) c.visible = false;
+        const o = K.stand(M, 5.2 / (M.box.max.x - M.box.min.x)); site.g.add(o);
+      }),
+      towerG && swap('tower', M => {
+        const H = 7, o = K.stand(M, H / (M.box.max.y - M.box.min.y)); for (const c of towerG.userData.proc) c.visible = false;
+        for (const c of towerG.userData.lamp) c.position.y = H + .1;
+        towerG.add(o); towerG.userData.h = H + .2;
+      }),
+    ]);
+    return true;
+  }).catch(e => { console.warn('3Dの素材の読みこみをやめた:', e); return null; });
   if (season.kind === 'winter') {
     const pos = []; for (let i = 0; i < 320; i++) pos.push(rr(-HALF, HALF), rr(0, 14), rr(-HALF, HALF));
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -455,9 +491,10 @@ export async function createDiorama(canvas, opt) {
     pause() { paused = true; running = false; },
     resume() { paused = false; running = !document.hidden; last = t0 = performance.now(); frames = 0; acc = 0; },
     // 園に入るたびに見張り直す（入口で一度測っただけで終わらせない）
+    models, // 3Dの素材を入れ替え終わったら決まる約束（点検用）
     watch() { if (stage === 2 && !slowFired) stage = renderer.getPixelRatio() < dprCap ? 1 : 0; frames = 0; acc = 0; t0 = performance.now(); },
     stats: () => ({ avgMs: lastAvg, dpr: renderer.getPixelRatio(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, guests: guests.filter(G => G.s.visible).length, guestsMax: guestN, inside: guests.filter(G => G.mode === 'inside').length, routes: ARMS.map(A => A.routes.map(r => r.it.w.id)) }),
     sync() { Object.assign(cur, goal); placeCamera(); renderer.render(scene, camera); placePins(); },
-    dispose() { for (const G of guests) { G.tx.flat().forEach(t => t.dispose()); G.s.material.dispose(); } cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', vis); renderer.dispose(); },
+    dispose() { for (const G of guests) { G.tx.flat().forEach(t => t.dispose()); G.s.material.dispose(); } gone = true; extra.forEach(x => x?.dispose?.()); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', vis); renderer.dispose(); },
   };
 }

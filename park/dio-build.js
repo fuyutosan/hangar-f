@@ -194,14 +194,16 @@ export function construction(cn, nextNo, craneAt = [2.9, -2.4]) {
   }
   // 布をかぶった機体（ふくらみのある楕円体の重ね）
   const cloth = std('#fff', .95, 0, { map: canvasClothTex() });
+  const wip = []; // 3Dの素材が読めたら かくす部品（布の機体と足場）
   const body = mesh(new THREE.SphereGeometry(1, 32, 18), cloth, 0, 1.2, 0, g); body.scale.set(2.8, 1.25, 1.6);
   const wingL = mesh(new THREE.SphereGeometry(1, 20, 10), cloth, 0, 1.0, 0, g); wingL.scale.set(1.1, .32, 3.1);
   const tail = mesh(new THREE.SphereGeometry(1, 16, 10), cloth, -2.5, 1.9, 0, g); tail.scale.set(.7, 1.0, .24);
+  wip.push(body, wingL, tail);
   blob(6, 4, g);
   // 足場（片側だけ）
   const pipe = std('#c9ced6', .35, .7);
-  for (let i = 0; i < 4; i++) for (const z of [-1.9, 1.9]) cyl(.04, .04, 3, pipe, -1.5 + i, 1.5, z, g, 6);
-  for (const y of [1, 2, 2.95]) for (const z of [-1.9, 1.9]) box(3.1, .05, .05, pipe, 0, y, z, g);
+  for (let i = 0; i < 4; i++) for (const z of [-1.9, 1.9]) wip.push(cyl(.04, .04, 3, pipe, -1.5 + i, 1.5, z, g, 6));
+  for (const y of [1, 2, 2.95]) for (const z of [-1.9, 1.9]) wip.push(box(3.1, .05, .05, pipe, 0, y, z, g));
   // クレーン（格子の柱＋旋回する腕＋吊り荷）。遠くから見える高さと太さにする＝園の目印
   const crane = new THREE.Group(); crane.position.set(craneAt[0], 0, craneAt[1]); g.add(crane);
   const yel = std('#ffc531', .45, .2), dark = std('#2b2f38', .5, .4);
@@ -223,7 +225,7 @@ export function construction(cn, nextNo, craneAt = [2.9, -2.4]) {
   // 日付札
   const label = `${cn.label}  ${nextNo}`;
   const s = sign(label, 'UNDER CONSTRUCTION', '#ffc531', 3.6, g, 0, 2.7, 2.2);
-  return { g, jib, beam, beaconMat, load };
+  return { g, jib, beam, beaconMat, load, crane, beacon, wip };
 }
 
 /* かまぼこ屋根の格納庫（奥のガレージ） */
@@ -264,16 +266,14 @@ export function parkGate(name, sub) {
 export function radioTower(w) {
   const g = new THREE.Group(); g.name = w.id;
   const wall = std('#eef0f3', .6);
-  cyl(.7, .9, 5.6, wall, 0, 2.8, 0, g, 16);
+  const proc = [cyl(.7, .9, 5.6, wall, 0, 2.8, 0, g, 16)]; // 3Dの素材が読めたら かくす部品
   const cab = cyl(1.25, 1.0, 1.0, std('#9fd4ff', .1, .2, { emissive: C('#7fc3ff'), emissiveIntensity: .25, transparent: true, opacity: .92 }), 0, 6.1, 0, g, 16); windowsOn(cab.material);
-  cyl(1.35, 1.35, .14, std('#2b2f38', .5), 0, 6.65, 0, g, 16);
-  cyl(.03, .03, 1.4, std('#2b2f38', .5), 0, 7.4, 0, g, 6);
-  const bm = std('#5fe3a1', .3, 0, { emissive: C('#5fe3a1'), emissiveIntensity: 1.2 }); cyl(.1, .1, .14, bm, 0, 8.1, 0, g, 10);
-  glow('120,255,190', 1.8, g, 0, 8.1, 0);
+  proc.push(cab, cyl(1.35, 1.35, .14, std('#2b2f38', .5), 0, 6.65, 0, g, 16), cyl(.03, .03, 1.4, std('#2b2f38', .5), 0, 7.4, 0, g, 6));
+  const bm = std('#5fe3a1', .3, 0, { emissive: C('#5fe3a1'), emissiveIntensity: 1.2 }); const lamp = [cyl(.1, .1, .14, bm, 0, 8.1, 0, g, 10), glow('120,255,190', 1.8, g, 0, 8.1, 0)];
   sign(w.name, 'TOWER', w.color, 2.2, g, 0, 1.4, .95);
   blob(3, 3, g);
   const hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 8.5, 2.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 4.2; hit.userData.id = w.id; g.add(hit);
-  g.userData = { id: w.id, h: 8, hit };
+  g.userData = { id: w.id, h: 8, hit, proc, lamp };
   return g;
 }
 
@@ -288,6 +288,8 @@ function treeParts() {
   return (TREE = { trunkGeo: new THREE.CylinderGeometry(.08, .11, .7, 6), trunkMat: std('#7a5638', .9), crownGeo: new THREE.IcosahedronGeometry(.55, 0), crowns,
     autumn: ['#e8b23a', '#e07a2e', '#c8432f'].map(flat), sakura: flat('#f5b9ca'), snow: flat('#eef4f7') });
 }
+// その木がいま何色か（季節で色づいた木は色・緑のままなら null）。3Dの素材の木に同じ色をのせるのに使う
+export function treeTint(top) { const P = treeParts(), i = P.autumn.indexOf(top.material); return i >= 0 ? ['#e8b23a', '#e07a2e', '#c8432f'][i] : top.material === P.sakura ? '#f5b9ca' : top.material === P.snow ? '#eef4f7' : null; }
 export const treeTops = []; // 季節替えのために、全部の木の冠を覚えておく
 
 /* 季節：木の冠の色を替える。p は進み具合（0〜1）。木ごとの th と比べて、少しずつ色づく＝毎日ちがう園になる */
