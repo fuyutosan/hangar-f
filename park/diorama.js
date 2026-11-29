@@ -369,7 +369,8 @@ export async function createDiorama(canvas, opt) {
   const v = new THREE.Vector3();
   let selId = null;
   function placePins() {
-    pinsEl?.classList.toggle('near', cur.zoom < .62);
+    const near = cur.zoom < .62; if (near !== placePins.near) { placePins.near = near; for (const P of pins) P.w = 0; } // 寄ると文字が大きくなるので 名札の幅を測り直す
+    pinsEl?.classList.toggle('near', near);
     // 名前はいつも出す。手前の建物から順に置き、名札どうしが重なったら奥のほうを上へよける
     const live = [];
     for (const P of pins) {
