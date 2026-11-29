@@ -34,22 +34,6 @@
  ],
  "works": [
   {
-   "id": "fable5",
-   "name": "Fable 5のトリセツ大ぼうけん",
-   "land": "view",
-   "kind": "learn",
-   "icon": "🗺️",
-   "color": "#e9b64a",
-   "date": "2026-07-03",
-   "url": "https://fable5-torisetsu.pages.dev/",
-   "go": "読んでみる",
-   "one": "AIの使い方を、冒険しながら。",
-   "desc": "AIモデル「Claude Fable 5」のじょうずな使い方を、AIパンダさんが小学生でもわかるように解説するページ。スタンプラリーとクイズつき。",
-   "shot": "assets/shots/fable5.webp",
-   "shotM": "assets/shots/fable5-m.webp",
-   "limited": true
-  },
-  {
    "id": "nemuri",
    "name": "ねむり星空",
    "land": "play",
@@ -62,7 +46,8 @@
    "one": "スマホの光で、天井に星空。",
    "desc": "画面の光で、天井を星空に。呼吸に合わせてゆっくり明滅する、眠れない夜のための睡眠ライト。",
    "shot": "assets/shots/nemuri-og.webp",
-   "shotM": "assets/shots/nemuri-m.webp"
+   "shotM": "assets/shots/nemuri-m.webp",
+   "short": "ねむり星空"
   },
   {
    "id": "sumiyomi",
@@ -78,7 +63,8 @@
    "one": "言葉にならない気持ちを、墨が詠む。",
    "desc": "言の葉を三つ拾うと、墨があなたのこころを詠む。静かに揺れる水墨画の庭で、まだ言葉にならない気持ちをそっと整理してくれる。結果は一枚の「おみくじ札」にして持ち帰れます。",
    "shot": "assets/shots/sumiyomi-og.webp",
-   "shotM": "assets/shots/sumiyomi-m.webp"
+   "shotM": "assets/shots/sumiyomi-m.webp",
+   "short": "墨詠み"
   },
   {
    "id": "daitoshokan",
@@ -93,7 +79,8 @@
    "one": "AIが自分を覚えてくれない問題に。",
    "desc": "AIとの作業の記録を日誌から棚へ整理して、次の仕事で引けるようにする仕組み（Claude Code向け・非エンジニア向けの日本語テンプレート）。この園の整備記録も、ここから自動で届いています。",
    "shot": "assets/shots/daitoshokan.webp",
-   "shotM": "assets/shots/daitoshokan-m.webp"
+   "shotM": "assets/shots/daitoshokan-m.webp",
+   "short": "大図書館"
   },
   {
    "id": "caravan",
@@ -109,7 +96,8 @@
    "desc": "パンダさんたちが世界に元気を配る、ドット×放置×ハクスラのゲーム。るすばん中もキャラバンは旅を続けます。カメラワーク8カットのオープニングと専用のBGMまで作りました。",
    "shot": "assets/shots/caravan-og.webp",
    "shotM": "assets/shots/caravan-m.webp",
-   "yt": "5diwayjSREY"
+   "yt": "5diwayjSREY",
+   "short": "笹友キャラバン"
   },
   {
    "id": "youtube",
@@ -124,7 +112,8 @@
    "go": "観にいく",
    "one": "作るところを、映像で。",
    "desc": "AIと作ったもののお披露目、AIのしくみの短い解説、作業やゲームのライブ配信。YouTubeのチャンネルです。",
-   "thumb": "https://i.ytimg.com/vi/5diwayjSREY/hqdefault.jpg"
+   "thumb": "https://i.ytimg.com/vi/5diwayjSREY/hqdefault.jpg",
+   "short": "映写館"
   },
   {
    "id": "note",
@@ -138,7 +127,8 @@
    "url": "https://note.com/shirotapandasan",
    "go": "読みにいく",
    "one": "作り方を、文章で。",
-   "desc": "AIでものを作る手順や、途中で考えたことを、プログラミング未経験の目線で書いています。"
+   "desc": "AIでものを作る手順や、途中で考えたことを、プログラミング未経験の目線で書いています。",
+   "short": "note"
   },
   {
    "id": "hidamari",
@@ -153,7 +143,8 @@
    "one": "見せ方が違うのは、届けたい相手が違うから。",
    "desc": "架空のお店や会社を題材にしたWebサイトの見本集。お店とデザインを切り替えて、見せ方の違いを見比べられます。お店のサイトを作るときの「どこまでできるか」の目安に。",
    "shot": "assets/shots/hidamari.webp",
-   "shotM": "assets/shots/hidamari-m.webp"
+   "shotM": "assets/shots/hidamari-m.webp",
+   "short": "見本HP集"
   },
   {
    "id": "suzuri",
@@ -169,7 +160,8 @@
    "desc": "パンダさんワークスのステッカーやグッズを、SUZURIで扱っています。パソコンやデスクまわりに、どうぞ。",
    "shot": "assets/shots/suzuri.webp",
    "shotM": "assets/shots/suzuri-m.webp",
-   "spot": "shop"
+   "spot": "shop",
+   "short": "おみやげ屋"
   },
   {
    "id": "pandasan-works",
@@ -185,7 +177,8 @@
    "desc": "ホームページ、動画、業務改善の道具、作業の自動化。AIを使って、あなたの困りごとを1つ形にする相談窓口です。この園に並んでいるものを作ってきた経験から、できること・できないことを正直にお話しします。",
    "shot": "assets/shots/pandasan-works.webp",
    "shotM": "assets/shots/pandasan-works-m.webp",
-   "spot": "office"
+   "spot": "office",
+   "short": "相談窓口"
   },
   {
    "id": "dopareversi",
@@ -202,7 +195,8 @@
    "desc": "パンダさんと50問のリズムリバーシ。一手から、宇宙まで。いま、この園でいちばん力を入れているアトラクションです。",
    "shot": "assets/shots/dopareversi-og.webp",
    "shotM": "assets/shots/dopareversi-m.webp",
-   "flagship": true
+   "flagship": true,
+   "short": "ドパリバーシ"
   },
   {
    "id": "oheya-hanabi",
@@ -217,7 +211,8 @@
    "one": "好きな音楽をかけて、お部屋で花火。",
    "desc": "好きな音楽をかけたまま、お部屋で花火を眺めるアプリ。花火の中を飛ぶドローンの眺めや、名古屋城の夜空もえらべます。無料・登録なし・インストール不要。",
    "shot": "assets/shots/oheya-hanabi.webp",
-   "shotM": "assets/shots/oheya-hanabi-m.webp"
+   "shotM": "assets/shots/oheya-hanabi-m.webp",
+   "short": "おへや花火"
   },
   {
    "id": "x",
@@ -231,7 +226,8 @@
    "url": "https://x.com/shirotapandasan",
    "go": "のぞきにいく",
    "one": "いま作っているものを、ひとことで。",
-   "desc": "作っている途中のことや、思いついたことを短く流しています。感想や相談のDMも、ここで受け付けています。"
+   "desc": "作っている途中のことや、思いついたことを短く流しています。感想や相談のDMも、ここで受け付けています。",
+   "short": "管制塔 X"
   },
   {
    "id": "patto",
@@ -246,7 +242,8 @@
    "one": "AIの長い報告が読めない問題に。",
    "desc": "AIの作業報告を、開いた瞬間に分かるかわいい動くHTMLに変えるプロンプト。結論カード3枚・伸びる棒グラフ・折りたたみで、文字の壁が消えます。コピペでどのAIにも使えます。",
    "shot": "assets/shots/patto.webp",
-   "shotM": "assets/shots/patto-m.webp"
+   "shotM": "assets/shots/patto-m.webp",
+   "short": "ぱっと"
   }
  ],
  "media": [

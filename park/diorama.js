@@ -362,7 +362,7 @@ export async function createDiorama(canvas, opt) {
   if (pinsEl) for (const it of items) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
     b.dataset.id = it.w.id; if (it.w.flagship) b.classList.add('star'); if (it.w.care) b.classList.add('care'); b.style.setProperty('--c', it.w.color);
-    b.innerHTML = `<i>${it.w.icon || '●'}</i><span>${it.w.name}</span>`;
+    b.innerHTML = `<i>${it.w.icon || '●'}</i><span>${it.w.short || it.w.name}</span>`;
     b.addEventListener('click', () => onSelect(it.w.id, 'pin'));
     pinsEl.appendChild(b); pins.push({ b, it });
   }
@@ -370,11 +370,28 @@ export async function createDiorama(canvas, opt) {
   let selId = null;
   function placePins() {
     pinsEl?.classList.toggle('near', cur.zoom < .62);
-    for (const { b, it } of pins) {
+    // 名前はいつも出す。手前の建物から順に置き、名札どうしが重なったら奥のほうを上へよける
+    const live = [];
+    for (const P of pins) {
+      const { b, it } = P;
       if (!it.g.visible) { b.style.display = 'none'; continue; }
       v.set(it.g.position.x, it.g.userData.h + .5, it.g.position.z).project(camera);
       if (v.z > 1) { b.style.display = 'none'; continue; }
-      b.style.display = ''; b.style.transform = `translate(${(v.x * .5 + .5) * W}px,${(-v.y * .5 + .5) * H}px)`;
+      b.style.display = ''; P.x = (v.x * .5 + .5) * W; P.y = (-v.y * .5 + .5) * H;
+      if (!P.w) { P.w = b.offsetWidth; P.h = b.offsetHeight; }
+      live.push(P);
+    }
+    live.sort((a, c) => c.y - a.y);
+    const placed = [];
+    for (const P of live) {
+      let y = P.y;
+      for (let n = 0; n < 5; n++) {
+        const hit = placed.find(q => Math.abs(q.x - P.x) < (q.w + P.w) / 2 + 2 && y > q.y - q.h - 2 && y - P.h < q.y + 2);
+        if (!hit) break;
+        y = hit.y - hit.h - 3;
+      }
+      placed.push({ x: P.x, y, w: P.w, h: P.h });
+      P.b.style.transform = `translate(${P.x}px,${y}px) translate(-50%,-100%)`;
     }
   }
 

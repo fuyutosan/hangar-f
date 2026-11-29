@@ -238,3 +238,12 @@ body.in-park{overflow:hidden}
 .brand b{font-size:19px}
 .sh-name{font-family:"Zen Kaku Gothic New",sans-serif;font-size:clamp(34px,10vw,96px);white-space:nowrap}
 @media (max-width:480px){.brand small{display:none}}
+
+/* 名札：どの建物も アイコンの下に名前を出す（主力だけでなく全部。ぱっと見て分かるように） */
+.pin{flex-direction:column;gap:2px;padding:0;margin:0;background:none;box-shadow:none;border-radius:0;font:900 11px/1 var(--jp)}
+.pin i{width:22px;height:22px;font-size:12px;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(20,30,50,.3)}
+.pin span,#pins.near .pin span,.pin.on span,.pin.star span{display:block;padding:3px 6px;background:#fff;border-radius:99px;box-shadow:0 2px 6px rgba(20,30,50,.22);letter-spacing:.02em}
+.pin.star{box-shadow:none}.pin.star span{background:var(--c);color:#fff}
+.pin.on{outline:0}.pin.on span{outline:2px solid var(--c)}
+.pin.care::after{top:-3px;right:calc(50% - 16px)}
+#pins.near .pin{font-size:12.5px}
