@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AIの長い作業報告を、開いた瞬間に分かるかわいい動くHTMLに変えるプロンプト「ぱっと」。コピペで使える完全版と、触れる見本。">
+<meta property="og:title" content="ぱっと（patto）｜AI作業報告をかわいいHTMLにするプロンプト">
+<meta property="og:description" content="長い文字の壁の報告を、結論カード3枚＋伸びる棒グラフ＋折りたたみのHTMLに。コピペで使えるよ。">
+<meta property="og:url" content="https://hangar-f.pages.dev/patto/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://hangar-f.pages.dev/patto/">
+<title>ぱっと（patto）｜AI作業報告をかわいいHTMLにするプロンプト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF6EC;
+  --dot1: #E5DAC1;
+  --dot2: #D9E8D7;
+  --card: #FFFDF7;
+  --card-soft: #F5EFE0;
+  --border: #E0D3B8;
+  --ink: #3B2416;
+  --ink-sub: #5E4637;
+  --accent: #2E663D;
+  --accent-dark: #214B2C;
+  --accent-soft: #E3F2E7;
+  --accent-text: #1F5430;
+  --warn-bg: #FCEAE4;
+  --warn-text: #A8331B;
+  --warn-bar: #D45236;
+  --sky-bg: #E6EFF8;
+  --sky-text: #224870;
+  --sky-bar: #3B73AA;
+  --stitch: rgba(233, 217, 168, 0.62);
+  --btn: #8B5A2B;
+  --btn-hi: #A56E3A;
+  --shadow: 0 8px 24px rgba(59, 36, 22, 0.08);
+}
+
+body.theme-berry {
+  --bg: #FFFAFC;
+  --dot1: #FAD4E1;
+  --dot2: #F4ECEF;
+  --card: #FFFFFF;
+  --card-soft: #FFF1F5;
+  --border: #F5D2DE;
+  --ink: #4F232F;
+  --ink-sub: #7A4B58;
+  --accent: #E05A7B;
+  --accent-dark: #C84466;
+  --accent-soft: #FFEAF0;
+  --accent-text: #A82A4B;
+  --stitch: rgba(255, 255, 255, 0.88);
+  --btn: #D94E6F;
+  --btn-hi: #E76282;
+}
+
+body.theme-berry .hero {
+  background: linear-gradient(135deg, #FFF5F8 0%, #FFE2EC 55%, #FFD4E3 100%);
+  color: #4F232F;
+  box-shadow: 0 10px 26px rgba(224, 90, 123, 0.14);
+  border: 2px solid #F6C5D5;
+}
+body.theme-berry .hero-sub { color: #753D4C; }
+body.theme-berry .hero-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1.5px solid #F2B8CB;
+  color: #B32E50;
+}
+body.theme-berry .t-pill {
+  background: rgba(255, 255, 255, 0.78);
+  color: #6E3343;
+  border-color: #EDB4C7;
+}
+body.theme-berry .t-pill.active {
+  background: #D94E6F;
+  color: #FFFFFF;
+  border-color: #C43D5E;
+}
+body.theme-berry .wood-btn {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 #A8304E;
+}
+
+body.theme-sky {
+  --bg: #F2F7FC;
+  --dot1: #D4E3F2;
+  --dot2: #DCEEE6;
+  --card: #FFFFFF;
+  --card-soft: #EBF2FA;
+  --border: #C7D9EB;
+  --ink: #1D3147;
+  --ink-sub: #47607A;
+  --accent: #265482;
+  --accent-dark: #1A3C5E;
+  --accent-soft: #E4F0FB;
+  --accent-text: #1E4973;
+  --btn: #4A7A59;
+  --btn-hi: #5B8F6B;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(var(--dot1) 1.5px, transparent 1.5px),
+    radial-gradient(var(--dot2) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: background-color 0.3s ease;
+}
+
+.wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 64px; }
+
+.material-symbols-rounded {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  color: #FFF8E7;
+  border-radius: 26px;
+  padding: 24px 22px;
+  box-shadow: 0 12px 28px rgba(33, 75, 44, 0.22);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed var(--stitch);
+  border-radius: 19px;
+  pointer-events: none;
+}
+.hero-inner { position: relative; z-index: 2; }
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 248, 231, 0.18);
+  border: 1px solid rgba(255, 248, 231, 0.42);
+  color: #FFF8E7;
+  font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+}
+.hero h1 { margin: 0 0 6px; font-size: clamp(21px, 5vw, 29px); font-weight: 800; line-height: 1.32; }
+.hero-sub { margin: 0 0 14px; font-size: 14px; color: #F2E9D0; }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wood-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--btn); color: #FFF8E7;
+  border: 2px solid rgba(255, 232, 195, 0.65);
+  border-radius: 999px; padding: 8px 16px;
+  font-size: 13px; font-weight: 800; font-family: inherit;
+  cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.28);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+}
+.wood-btn:hover { background: var(--btn-hi); transform: translateY(-2px); }
+.wood-btn:active { transform: translateY(1px); }
+
+.theme-pills { display: inline-flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.t-pill {
+  background: rgba(255,255,255,0.16); color: #FFF8E7;
+  border: 1.5px solid rgba(255,255,255,0.4); border-radius: 999px;
+  padding: 5px 11px; font-size: 11.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+}
+.t-pill.active { background: #FFF8E7; color: var(--accent-dark); }
+
+/* Section Headings & Cards */
+.sec-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin: 22px 0 12px; }
+.sec-badge { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.b-accent { background: var(--accent-soft); color: var(--accent-text); }
+.b-warn { background: var(--warn-bg); color: var(--warn-text); }
+.b-sky { background: var(--sky-bg); color: var(--sky-text); }
+
+.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.c-card {
+  background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 15px 14px;
+  box-shadow: var(--shadow);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.c-card:hover { transform: translateY(-3px); }
+.c-card.accent { border-top: 5px solid var(--accent); }
+.c-card.sky { border-top: 5px solid var(--sky-bar); }
+.c-card.warn { border-top: 5px solid var(--warn-bar); }
+.c-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.c-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.35; }
+.c-desc { margin: 0; font-size: 13px; color: var(--ink-sub); line-height: 1.55; }
+
+/* Tabs */
+.tabs-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.tab-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+  padding: 11px 8px; font-family: inherit; font-size: 13px; font-weight: 800;
+  color: var(--ink-sub); cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tab-btn.active {
+  background: var(--accent); border-color: var(--accent-dark); color: #FFF8E7;
+  transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0,0,0,0.14);
+}
+.tab-panel { display: none; animation: fadePop 0.25s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadePop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--border); border-radius: 22px;
+  padding: 18px 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.panel-card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+/* Bars */
+.bar-group { display: flex; flex-direction: column; gap: 11px; }
+.bar-row { display: flex; flex-direction: column; gap: 4px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; gap: 8px; flex-wrap: wrap; }
+.bar-track { width: 100%; height: 20px; background: var(--card-soft); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; border-radius: 999px; transition: width 0.85s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fill-accent { background: linear-gradient(90deg, var(--accent), var(--accent-dark)); }
+.fill-sky { background: linear-gradient(90deg, #528BC2, #2C5E8F); }
+.fill-warn { background: linear-gradient(90deg, #E26B4D, #C14327); }
+
+/* Prompt Copy Box */
+.prompt-pre {
+  background: #2B241F; color: #FAF3E3; border-radius: 16px; padding: 15px 14px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px;
+  line-height: 1.65; white-space: pre-wrap; overflow-x: auto; margin: 10px 0 12px;
+}
+.copy-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.copy-status { font-size: 13px; font-weight: 800; color: var(--accent-text); }
+
+/* Wall comparison */
+.wall-mock {
+  background: #F1F1F1; color: #333; border: 1.5px solid #CCC; border-radius: 12px;
+  padding: 12px; font-size: 11.5px; line-height: 1.5; font-family: monospace;
+  max-height: 220px; overflow-y: auto;
+}
+.two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.mini-box { background: var(--card-soft); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; }
+.mini-box h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+/* Details */
+details.drawer { background: var(--card-soft); border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 13px; margin-top: 12px; }
+details.drawer summary { font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; }
+details.drawer summary::-webkit-details-marker { display: none; }
+
+/* Action Checklist */
+.action-box { background: var(--card); border: 2.5px solid var(--accent); border-radius: 24px; padding: 18px 16px; box-shadow: var(--shadow); margin-top: 18px; }
+.check-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.check-item {
+  display: flex; align-items: flex-start; gap: 11px; background: var(--card-soft);
+  border: 2px solid var(--border); border-radius: 16px; padding: 12px 13px; cursor: pointer; user-select: none;
+  transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.check-item.done { background: var(--accent-soft); border-color: var(--accent); transform: scale(1.01); }
+.check-circle {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--accent);
+  background: var(--card); color: transparent; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+}
+.check-item.done .check-circle { background: var(--accent); color: #FFF8E7; }
+.check-title { font-size: 14.5px; font-weight: 800; margin: 0 0 3px; }
+.check-sub { font-size: 12.5px; color: var(--ink-sub); margin: 0; }
+
+footer { text-align: center; font-size: 12px; color: var(--ink-sub); margin-top: 24px; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+@media (max-width: 720px) {
+  .cards-3, .tabs-nav, .two-col { grid-template-columns: 1fr; }
+  .theme-pills { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill, .c-card, .check-item { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-chip">
+        <span class="material-symbols-rounded" style="font-size:16px">auto_awesome</span>
+        ぱっと<wbr>（patto）<wbr>v1.0 ｜ この<wbr>ページ自体が<wbr>実物デモ！
+      </div>
+      <h1>AIの<wbr>作業報告を<wbr>「ぱっと」分かる<wbr>動く<wbr>HTMLに</h1>
+      <p class="hero-sub">長い<wbr>文字の<wbr>壁マークダウンを<wbr> プロンプト1枚で<wbr>「開いた<wbr>瞬間に<wbr>分かる<wbr>可愛い<wbr>レポート」へ<wbr>変える<wbr>型</p>
+      <div class="hero-actions">
+        <button class="wood-btn" id="btnHeroCopy" type="button">
+          <span class="material-symbols-rounded" style="font-size:18px">content_copy</span>
+          プロンプトを<wbr>今すぐ<wbr>コピー
+        </button>
+        <div class="theme-pills" role="group" aria-label="テーマ着せ替え">
+          <button class="t-pill active" data-theme="" type="button">和紙グリーン</button>
+          <button class="t-pill" data-theme="theme-berry" type="button">いちごミルク</button>
+          <button class="t-pill" data-theme="theme-sky" type="button">そら色</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <h2 class="sec-title">
+    <span class="sec-badge b-accent"><span class="material-symbols-rounded">lightbulb</span></span>
+    なぜ<wbr>「文字の<wbr>壁」より<wbr>圧倒的に<wbr>ラクなの？<wbr>（結論<wbr>3枚）
+  </h2>
+
+  <section class="cards-3">
+    <article class="c-card accent">
+      <div class="c-head">
+        <span class="sec-badge b-accent"><span class="material-symbols-rounded">bolt</span></span>
+        <h3 class="c-title">1画面目で<wbr>3秒理解</h3>
+      </div>
+      <p class="c-desc">いちばん<wbr>大事な<wbr>結論<wbr>3枚だけ先に<wbr>出すから<wbr> どこを<wbr>読めばいいか探す<wbr>疲れが<wbr>消えるよ。</p>
+    </article>
+
+    <article class="c-card sky">
+      <div class="c-head">
+        <span class="sec-badge b-sky"><span class="material-symbols-rounded">bar_chart</span></span>
+        <h3 class="c-title">数字は<wbr>ぜんぶ棒グラフ</h3>
+      </div>
+      <p class="c-desc">細かい<wbr>表を<wbr>読まなくても<wbr> バーの<wbr>長さと<wbr>色バッジだけで<wbr>優劣が<wbr>一目で<wbr>分かるよ。</p>
+    </article>
+
+    <article class="c-card warn">
+      <div class="c-head">
+        <span class="sec-badge b-warn"><span class="material-symbols-rounded">touch_app</span></span>
+        <h3 class="c-title">触って<wbr>楽しい<wbr>ごほう<wbr>び</h3>
+      </div>
+      <p class="c-desc">タブ切り替え・<wbr>伸びる<wbr>グラフ・チェックで<wbr>紙吹雪！<wbr>気づいたら<wbr>中身が<wbr>頭に<wbr>入ってる<wbr>体験に<wbr>なるよ。</p>
+    </article>
+  </section>
+
+  <nav class="tabs-nav" role="tablist">
+    <button class="tab-btn active" data-tab="prompt" type="button">
+      <span class="material-symbols-rounded">content_copy</span>
+      コピペ用プロンプト
+    </button>
+    <button class="tab-btn" data-tab="demo" type="button">
+      <span class="material-symbols-rounded">compare</span>
+      Before / After 体験
+    </button>
+    <button class="tab-btn" data-tab="theory" type="button">
+      <span class="material-symbols-rounded">menu_book</span>
+      5つの<wbr>鉄則の<wbr>根拠
+    </button>
+  </nav>
+
+  <!-- TAB 1: Copy Prompt -->
+  <section class="tab-panel active" id="tab-prompt">
+    <div class="panel-card">
+      <h3>
+        <span class="sec-badge b-accent"><span class="material-symbols-rounded">terminal</span></span>
+        どの<wbr>AIでも<wbr>そのまま<wbr>貼れる<wbr>「ぱっと」完全版<wbr>プロンプト
+      </h3>
+      <p style="margin:0 0 8px;font-size:13px;color:var(--ink-sub);">ChatGPT・Claude・Gemini・Claude Code・Cursor・Antigravity どれでも<wbr>OK！<wbr>商用・個人利用<wbr>自由だよ。</p>
+      <pre class="prompt-pre" id="promptCode"># AI作業報告を「ぱっと」分かる動くHTMLにする指示（ぱっと v1.0）
+
+これからの作業報告・分析・調査まとめは、長いテキストの代わりに「1ファイルで完結するHTML（report.html）」で出力してください。
+
+## 5つのルール
+1. 【1画面目は結論カード3枚まで】
+   開いた瞬間に「アイコン丸バッジ＋太字の結論1行＋根拠1〜2行」のカード3枚で要点が分かるようにする。4行以上の長い段落は作らない。
+2. 【数字の比較は必ず横棒グラフ・バッジにする】
+   数字の羅列は避け、長さでパッと優劣が分かるアニメーション付き横棒グラフと色バッジ（良い＝緑・注意＝朱色）で表す。
+3. 【詳しい一覧・ログは折りたたみに隠す】
+   全件リストや細かい数値表は `&lt;details&gt;`（タップで開く引き出し）にしまい、観点が複数あるときはタブ切り替えで「今見るのは1つだけ」にする。
+4. 【あたたかく見やすいデザインと動く仕掛け】
+   背景はやさしい生成り和紙（#FAF6EC）＋控えめなドット柄、文字は濃いこげ茶（#3B2416）で高い明度差を保つ。角丸カード、Google Material Symbolsの丸バッジアイコン、タブ切替で伸びる棒グラフ、最後にタップでチェックできる「次の一手（紙吹雪つき）」を入れる。
+5. 【スマホ対応＆読みやすさ】
+   1ファイル完結（外部画像なし）、スマホ幅375pxでも横はみ出ししないレスポンシブ対応、`prefers-reduced-motion`対応。確かめた事実と未確認の推測を必ず分けて書く。</pre>
+      <div class="copy-row">
+        <button class="wood-btn" id="btnCopyPrompt" type="button">
+          <span class="material-symbols-rounded" style="font-size:18px">content_copy</span>
+          ワンクリックで<wbr>コピーする
+        </button>
+        <span class="copy-status" id="copyStatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Before / After -->
+  <section class="tab-panel" id="tab-demo">
+    <div class="panel-card">
+      <h3>
+        <span class="sec-badge b-sky"><span class="material-symbols-rounded">bar_chart</span></span>
+        同じ<wbr>作業報告でも<wbr>「見せ方」で<wbr>ここまで<wbr>変わる！
+      </h3>
+      <div class="bar-group" style="margin-bottom:14px;">
+        <div class="bar-row">
+          <div class="bar-meta"><span>結論を<wbr>3秒で<wbr>見つけられる<wbr>度<wbr>（ぱっと<wbr>HTML）</span><span>パッと<wbr>一発！</span></div>
+          <div class="bar-track"><div class="bar-fill fill-accent" data-w="96"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>スマホで<wbr>読みやすい<wbr>度<wbr>（1ファイル完結）</span><span>横は<wbr>み出しゼロ</span></div>
+          <div class="bar-track"><div class="bar-fill fill-sky" data-w="92"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>いつもの<wbr>長い<wbr>マークダウン報告<wbr>（文字の<wbr>壁）</span><span>途中で<wbr>読む気が<wbr>消える</span></div>
+          <div class="bar-track"><div class="bar-fill fill-warn" data-w="22"></div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-box">
+          <h4><span class="material-symbols-rounded" style="color:var(--warn-text)">notes</span> BEFORE：いつもの<wbr>文字の<wbr>壁</h4>
+          <pre class="wall-mock" style="white-space:pre-wrap;margin:0;">## 週次作業完了報告および分析サマリー
+### 1. 実施概要
+本スプリントでは全14タスクのうち12タスクを完了しました。残存2タスクについては外部APIのレート制限および仕様確認待ちにより次週へ繰り越しています。以下、各項目別の詳細ステータスです。
+- タスクA: 実装完了（テスト通過率98.2%、所要時間3.4時間、レビュー指摘2件修正済み）
+- タスクB: 実装完了（テスト通過率100%、所要時間1.2時間、パフォーマンス改善+14.3%）
+- タスクC: 調査中（ログ解析の結果、キャッシュ不整合が原因と推測されるため追加検証が必要）
+- タスクD: 完了（ドキュメント更新およびデプロイ確認済み、エラーログ0件）...</pre>
+        </div>
+        <div class="mini-box" style="background:var(--accent-soft);border-color:var(--accent);">
+          <h4><span class="material-symbols-rounded" style="color:var(--accent-text)">auto_awesome</span> AFTER：この<wbr>ページ<wbr>その<wbr>もの！</h4>
+          <p style="margin:0;font-size:13px;color:var(--ink-sub);">開いた<wbr>瞬間に<wbr>結論<wbr>3枚＋伸びる<wbr>棒グラフ＋タブ切り<wbr>替え！<wbr>細かい<wbr>ログは<wbr>下の<wbr>引き出しに<wbr>しまってあるから<wbr> 頭が<wbr>全然<wbr>疲れないよ。</p>
+          <details class="drawer">
+            <summary><span class="material-symbols-rounded" style="font-size:17px">expand_more</span>詳しい<wbr>作業ログを<wbr>開く<wbr>（普段は<wbr>隠れてスッキリ）</summary>
+            <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink-sub);">必要な<wbr>人だけタップして<wbr>詳細データを<wbr>見られる<wbr>「段階的開示」だよ。<wbr>最初の<wbr>1画面を<wbr>邪魔しないのが<wbr>コツ！</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Theory -->
+  <section class="tab-panel" id="tab-theory">
+    <div class="panel-card">
+      <h3>
+        <span class="sec-badge b-accent"><span class="material-symbols-rounded">school</span></span>
+        「かわいいから<wbr>見たくなる」は<wbr>認知心理学の<wbr>根拠つき
+      </h3>
+      <div class="two-col">
+        <div class="mini-box">
+          <h4>認知負荷理論<wbr>（Sweller）</h4>
+          <p style="margin:0;font-size:13px;color:var(--ink-sub);">文字の<wbr>壁は<wbr>「どこを<wbr>読むか探す作業」だけで<wbr>頭の<wbr>作業台を<wbr>満杯に<wbr>してしまうよ。<wbr>結論<wbr>3枚に<wbr>絞ると<wbr>判断力が<wbr>残るよ。</p>
+        </div>
+        <div class="mini-box">
+          <h4>美的ユーザビリティ効果<wbr>（Norman他）</h4>
+          <p style="margin:0;font-size:13px;color:var(--ink-sub);">見た<wbr>目が<wbr>可愛い・心地よい<wbr>デザインは<wbr>思考を<wbr>柔らかくして<wbr> 実際に<wbr>理解しやすさを<wbr>高める<wbr>ことが<wbr>知られているよ。</p>
+        </div>
+      </div>
+      <details class="drawer">
+        <summary><span class="material-symbols-rounded" style="font-size:17px">expand_more</span>GitHub スキル<wbr>（OSS版）の<wbr>公開予定</summary>
+        <p style="margin:8px 0 0;font-size:13px;color:var(--ink-sub);">反応や<wbr>ご要望が<wbr>あれば<wbr> Claude Code / Cursor / Antigravity で<wbr>そのまま<wbr>読み込める<wbr>スキル一式<wbr>（SKILL.md）と<wbr>して<wbr>GitHubにも<wbr>公開する<wbr>予定だよ！</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Action -->
+  <section class="action-box">
+    <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px;">
+      <span class="sec-badge b-accent" style="width:30px;height:30px;"><span class="material-symbols-rounded" style="font-size:18px">rocket_launch</span></span>
+      3ステップで<wbr>今日から<wbr>使ってみよう<wbr>（タップで<wbr>チェック！）
+    </h2>
+    <div class="check-list">
+      <div class="check-item"><span class="check-circle"><span class="material-symbols-rounded" style="font-size:18px">check</span></span><div><p class="check-title">① 上の<wbr>ボタンで<wbr>「ぱっと」プロンプトを<wbr>コピーする</p><p class="check-sub">1クリックで<wbr>全文が<wbr>コピーされるよ。</p></div></div>
+      <div class="check-item"><span class="check-circle"><span class="material-symbols-rounded" style="font-size:18px">check</span></span><div><p class="check-title">② いつもの<wbr>AIに<wbr>貼って<wbr>「この<wbr>形で<wbr>報告して」と<wbr>頼む</p><p class="check-sub">ChatGPT・Claude・Gemini・Cursor どれでも<wbr>動くよ。</p></div></div>
+      <div class="check-item"><span class="check-circle"><span class="material-symbols-rounded" style="font-size:18px">check</span></span><div><p class="check-title">③ 返ってきた<wbr>HTMLを<wbr>開いて<wbr>「ぱっと」確認する！</p><p class="check-sub">色テーマや<wbr>好きな<wbr>キャラに<wbr>合わせて<wbr>アレンジも<wbr>自由だよ。</p></div></div>
+    </div>
+  </section>
+
+  <footer>Created by @shirotapandasan ｜ ぱっと<wbr>（patto）<wbr>v1.0</footer>
+</div>
+
+<script>
+function animateBars(scope) {
+  scope.querySelectorAll(".bar-fill").forEach(bar => {
+    bar.style.width = "0%";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { bar.style.width = bar.dataset.w + "%"; });
+    });
+  });
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const panel = document.getElementById("tab-" + btn.dataset.tab);
+    panel.classList.add("active");
+    animateBars(panel);
+  });
+});
+
+document.querySelectorAll(".t-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".t-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.body.className = btn.dataset.theme;
+    fireConfetti(22);
+  });
+});
+
+function doCopy() {
+  const text = document.getElementById("promptCode").innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById("copyStatus").textContent = "コピーしたよ！そのままAIに貼って使ってみてね";
+    fireConfetti(60);
+  }).catch(() => {
+    document.getElementById("copyStatus").textContent = "上の黒い枠を選んでコピーしてね";
+  });
+}
+document.getElementById("btnCopyPrompt").addEventListener("click", doCopy);
+document.getElementById("btnHeroCopy").addEventListener("click", () => {
+  document.querySelector('[data-tab="prompt"]').click();
+  doCopy();
+});
+
+document.querySelectorAll(".check-item").forEach(item => {
+  item.addEventListener("click", () => {
+    if (item.classList.toggle("done")) fireConfetti(35);
+  });
+});
+
+const cvs = document.getElementById("confetti");
+const ctx = cvs.getContext("2d");
+let particles = [];
+let animId = null;
+function resizeCanvas() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function fireConfetti(count) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#2E663D", "#E9B949", "#D45236", "#528BC2", "#A63A5D"];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * cvs.width, y: -10 - Math.random() * 40,
+      vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
+      size: 6 + Math.random() * 6, rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.2, color: colors[i % colors.length],
+      life: 105 + Math.random() * 35
+    });
+  }
+  if (!animId) tickConfetti();
+}
+
+function tickConfetti() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  particles = particles.filter(p => p.life > 0 && p.y < cvs.height + 20);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.life--;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+    ctx.restore();
+  });
+  if (particles.length > 0) animId = requestAnimationFrame(tickConfetti);
+  else animId = null;
+}
+</script>
+</body>
+</html>
