@@ -110,11 +110,10 @@ export async function createDiorama(canvas, opt) {
   for (const w of sorted) {
     const k = (byLand[w.land] = (byLand[w.land] ?? -1) + 1);
     const [x, z] = plotPos(w.land, k);
-    const fresh = w.fresh ?? (now - new Date(w.date + 'T00:00:00+09:00')) / 864e5 < 7;
     // 主力は1.15倍。広場のとなりの区画に建つときだけ 大きくした分を外側へずらす（広場に当てない）
     const [pi, pj] = plotsOf(w.land)[k];
     const S = w.flagship ? 1.15 : 1, push = w.flagship && pi === 0 && pj === 0 ? 1.05 : 0, [qx, qz] = QUAD[w.land];
-    const g = building(w, fresh); g.position.set(x + qx * push, 0, z + qz * push * .7); g.scale.setScalar(S); g.userData.s = S; g.userData.h *= S; scene.add(g);
+    const g = building(w); g.position.set(x + qx * push, 0, z + qz * push * .7); g.scale.setScalar(S); g.userData.s = S; g.userData.h *= S; scene.add(g);
     items.push({ w, g, base: g.position.clone() });
   }
   const careRings = items.map(it => it.g.userData.care).filter(Boolean);

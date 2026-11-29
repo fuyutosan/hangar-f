@@ -120,13 +120,12 @@ const builders = {
   },
 };
 
-/* 建物1棟（足場・NEW旗つき）。返り値は group と当たり判定 */
-export function building(w, scaffold) {
+/* 建物1棟。返り値は group と当たり判定 */
+export function building(w) {
   const g = new THREE.Group(); g.name = w.id;
   const kind = builders[w.kind] ? w.kind : 'ask';
   const info = builders[kind](w, g);
   blob(info.foot[0] * 1.5, info.foot[1] * 1.6, g);
-  if (scaffold) addScaffold(g, info);
   if (w.flagship) addFlagship(g, info, w.color);
   const balloon = w.hot || w.isNew ? addBalloon(g, info, w.hot ? 'HOT' : 'NEW', w.hot ? '#ff4f7e' : '#ff9a3c') : null;
   const hit = new THREE.Mesh(new THREE.BoxGeometry(info.foot[0] + .8, info.h + .6, info.foot[1] + .8), new THREE.MeshBasicMaterial({ visible: false }));
@@ -156,22 +155,6 @@ function addCare(g, info) {
   mesh(new THREE.CircleGeometry(r - .3, 48), mat(.22), 0, 0, 0, m);
   m.rotation.x = -Math.PI / 2;
   return m;
-}
-
-/* 足場：公開7日以内の建物を囲む細い管＋黄黒の幕＋NEW旗 */
-function addScaffold(g, info) {
-  const pipe = std('#c9ced6', .35, .7), [fw, fd] = info.foot, H = info.h * .9;
-  const W = fw + .4, D = fd + .4, s = new THREE.Group();
-  for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) cyl(.035, .035, H, pipe, x, H / 2, z, s, 6);
-  for (let y = .9; y < H; y += .9) {
-    box(W, .05, .05, pipe, 0, y, D / 2, s); box(W, .05, .05, pipe, 0, y, -D / 2, s);
-    box(.05, .05, D, pipe, W / 2, y, 0, s); box(.05, .05, D, pipe, -W / 2, y, 0, s);
-  }
-  const hz = new THREE.Mesh(new THREE.PlaneGeometry(W, .35), std('#fff', .7, 0, { map: hazardTex() })); hz.position.set(0, .45, D / 2 + .01); s.add(hz);
-  cyl(.03, .03, 1.2, pipe, W / 2, H + .6, D / 2, s, 6);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.9, .5), basic(signTex('NEW', { accent: '#ff4f7e', bg: '#ff4f7e', W: 256, H: 140 }), { side: THREE.DoubleSide, transparent: true }));
-  flag.position.set(W / 2 + .45, H + .95, D / 2); s.add(flag);
-  g.add(s); g.userData.scaffold = s;
 }
 
 /* 主力のしるし：建物の脇に高い旗竿と「主力」の幟（夜は根元が光る） */
