@@ -60,7 +60,7 @@ def main():
     news, hp_works = read_hp()
     # ほかの作業の書きかけ・まだ出していないコミットを巻きこんで公開しない（そのときは書くだけ）
     st = subprocess.run(["git", "-C", str(HERE), "status", "--porcelain", "-b", "--", "works.json", "news.json"], capture_output=True, text=True).stdout.splitlines()
-    busy = [l for l in st[1:] if not l.endswith("news.json") or not l.startswith("??")] or (st and "ahead" in st[0]) or not st
+    busy = [l for l in st[1:] if not l.endswith("news.json") or not l.startswith("??")] or not st or subprocess.run(["git", "-C", str(HERE), "rev-list", "--count", "origin/main..HEAD"], capture_output=True, text=True).stdout.strip() != "0"
     if not news and not hp_works:
         print("公式HPから何も読めなかったので何もしません（HPの作りが変わったかも）")
         return 1
@@ -115,7 +115,7 @@ def main():
     msg = "公式HPのお知らせを写す" + ("（作品を追加: " + "・".join(w["name"] for w in added) + "）" if added else "")
     if git("commit", "-m", msg, "--", "news.json", "works.json", "assets/shots").returncode:
         return 1
-    return git("push").returncode
+    return git("push", "origin", "HEAD:main").returncode
 
 
 if __name__ == "__main__":
