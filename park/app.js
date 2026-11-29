@@ -1,4 +1,4 @@
-/* HANGAR F. 園 ── 画面の動き
+/* ササノハランド ── 画面の動き
    正本は works.json。ガイド（DOM）と模型（3D）は、どちらもここから同じ内容を描く。
    数字（作品数・開園日数・新着）はHTMLに書かず、毎回ここで数える。 */
 const $ = (s, r = document) => r.querySelector(s);
@@ -30,6 +30,7 @@ async function load() {
   const hostsOf = e => Array.isArray(e.hosts) ? e.hosts.filter(h => typeof h === 'string' && /^[a-z0-9-]+$/.test(h)) : [];
   KIROKU = { entries: Array.isArray(k?.entries) ? k.entries.filter(ok).map(e => ({ date: e.date, title: e.title, hosts: hostsOf(e) })) : [], next: k?.next && typeof k.next.name === 'string' && ok({ title: k.next.name, date: k.next.date }) ? k.next : null };
   for (const l of DATA.lands) LANDS[l.id] = l;
+  for (const w of DATA.works) w.sub = w.limited ? '期間限定' : LANDS[w.land]?.en;
   ATT = DATA.works.filter(w => !w.facility).sort((a, b) => a.date.localeCompare(b.date));
   ATT.forEach((w, i) => { w.no = 'F-' + String(i + 1).padStart(2, '0'); });
   for (const w of DATA.works) { BYID[w.id] = w; w.fresh = (NOW - day(w.date)) / DAY < 7; w.host = (w.url || '').match(/^https:\/\/([a-z0-9-]+)\.pages\.dev(?:\/|$)/)?.[1]; }
@@ -94,7 +95,7 @@ function attHTML(w, { inCard = false } = {}) {
     <div class="att-shot">${shot ? `<img src="${esc(shot)}" alt="${esc(w.name)}の画面" loading="lazy" width="960" height="600">` : `<span class="glyph" aria-hidden="true">${esc(w.icon)}</span>`}
       ${w.no ? `<span class="att-no">${esc(w.no)}</span>` : ''}</div>
     <div class="att-body">
-      <p class="att-meta">${w.flagship ? '<span class="tag-new tag-star">主力</span>' : ''}${w.fresh ? '<span class="tag-new">NEW</span>' : ''}${w.care ? `<span class="tag-new tag-care">手入れ ${md(w.care)}</span>` : ''}<span>${esc(land.name || '')}</span>${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span class="wait">待ち時間 0分</span></p>
+      <p class="att-meta">${w.flagship ? '<span class="tag-new tag-star">主力</span>' : ''}${w.limited ? '<span class="tag-new tag-care">期間限定</span>' : ''}${w.fresh ? '<span class="tag-new">NEW</span>' : ''}${w.care ? `<span class="tag-new tag-care">手入れ ${md(w.care)}</span>` : ''}<span>${esc(land.name || '')}</span>${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span class="wait">待ち時間 0分</span></p>
       <h4 id="${inCard ? 'ct' : 't'}-${esc(w.id)}"><span class="nb">${esc(w.name)}</span></h4>
       <p class="att-one">${jp(w.one)}</p>
       <p class="att-desc">${jp(w.desc)}</p>
@@ -135,13 +136,13 @@ function renderNow() {
 }
 
 function renderGuide() {
-  const order = ['play', 'rest', 'learn', 'ask'];
+  const order = DATA.lands.map(l => l.id); // 遊ぶ → 鑑賞 → ガレージ（園の裏側）
   $('#lands').innerHTML = order.map(id => {
     const l = LANDS[id], ws = DATA.works.filter(w => w.land === id).sort((a, b) => (!!b.flagship - !!a.flagship) || (!!a.facility - !!b.facility) || b.date.localeCompare(a.date));
-    return `<section class="land" id="${id === 'ask' ? 'ask' : 'land-' + id}" style="--c:${esc(l.color)}" aria-labelledby="lh-${id}">
+    return `<section class="land" id="${l.facility ? 'ask' : 'land-' + id}" style="--c:${esc(l.color)}" aria-labelledby="lh-${id}">
       <div class="land-head"><h3 id="lh-${id}">${esc(l.name)}</h3><span class="en">${esc(l.en)}</span><p>${jp(l.lead)}</p></div>
       <div class="cards">${ws.map(w => attHTML(w)).join('')}</div>
-      ${id === 'ask' ? deskHTML() : ''}</section>`;
+      ${l.facility ? deskHTML() : ''}</section>`;
   }).join('');
 }
 
@@ -171,9 +172,9 @@ function renderLog() {
 
 function renderExit() {
   const f = [
-    ['HF101', 'X', 'いま作っているものを、ひとことで', 'https://x.com/intent/follow?screen_name=shirotapandasan', 'FOLLOW'],
-    ['HF202', '相談窓口', 'パンダさんワークス ── 困りごと、ひとつ形にします', BYID['pandasan-works'].url, 'BOARDING'],
-    ['HF303', '売店', 'パンダさんのステッカー', BYID.suzuri.url, 'OPEN'],
+    ['SL101', 'X', 'いま作っているものを ひとことで', 'https://x.com/intent/follow?screen_name=shirotapandasan', 'FOLLOW'],
+    ['SL202', '相談窓口', 'パンダさんワークス ── 困りごと、ひとつ形にします', BYID['pandasan-works'].url, 'BOARDING'],
+    ['SL303', 'おみやげ屋', 'パンダさんのステッカー', BYID.suzuri.url, 'OPEN'],
   ];
   $('#flights').innerHTML = f.map(([no, to, sub, url, st]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener"><span class="fno">${no}</span><span class="fto">${esc(to)}<small>${jp(sub)}</small></span><span class="fgo">${st}</span></a></li>`).join('');
   $('#stub-no').textContent = ticketNo(); $('#stub-d').textContent = `${TODAY.replace(/-/g, '.')} 入園`;
@@ -185,8 +186,8 @@ function phaseNow() { const h = NOW.getHours() + NOW.getMinutes() / 60; return h
 function toast(msg) { const t = $('#toast'); t.innerHTML = jp(msg); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
 async function share(w) {
   const url = w ? `${DATA.park.url}#w-${w.id}` : DATA.park.url;
-  const text = w ? `${w.name} ── ${w.one}（HANGAR F.）` : `HANGAR F. ── ${DATA.park.catch}`;
-  try { if (navigator.share) { await navigator.share({ title: 'HANGAR F.', text, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const text = w ? `${w.name} ── ${w.one}（${DATA.park.name}）` : `${DATA.park.name} ── ${DATA.park.catch}`;
+  try { if (navigator.share) { await navigator.share({ title: DATA.park.name, text, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast('リンクをコピーしました'); } catch (e) { open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener'); }
 }
 function playYT(btn) {
@@ -253,7 +254,7 @@ function leavePark() {
 }
 function buildParkUI() {
   if (buildParkUI.done) return; buildParkUI.done = true;
-  const tabs = [['all', 'すべて', '#1f2430'], ...DATA.lands.map(l => [l.id, l.name, l.color])];
+  const tabs = [['all', 'すべて', '#1f2430'], ...DATA.lands.map(l => [l.id, l.name, l.color])]; // ガレージの札を押すと奥へ寄る
   $('#pk-tabs').innerHTML = tabs.map(([id, n, c]) => `<button type="button" role="tab" data-land="${id}" aria-selected="${id === 'all'}" style="--c:${c}">${esc(n)}</button>`).join('')
     + `<button type="button" data-history aria-expanded="false" style="--c:var(--play)">⏳ 時間</button>`;
   drawStrip();

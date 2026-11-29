@@ -18,4 +18,4 @@ User-agent: Amazonbot
 User-agent: DuckAssistBot
 Allow: /
 
-Sitemap: https://hangar-f.pages.dev/sitemap.xml
+Sitemap: https://sasanoha-land.pages.dev/sitemap.xml

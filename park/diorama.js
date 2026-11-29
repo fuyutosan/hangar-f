@@ -1,16 +1,18 @@
-/* HANGAR F. 園 ── ジオラマ（three.js）
+/* ササノハランド ── ジオラマ（three.js）
+   配置：奥の左右＝ガレージ（作業員の場所・作りかけの機体・クレーン・滑走路）／真ん中＝管制塔／手前の左＝遊ぶ・右＝鑑賞／いちばん手前＝入口の門
    works.json の鏡写し。正本はHTMLのガイドで、ここは「見て触れる模型」。
    黒くしない：空はCSSのグラデ（canvasは透過）、霧＝地平線の色、光は半球光＋平行光1灯、灯りは自発光。 */
 import * as THREE from 'three';
 import { lawnTex, pavingTex, strataTex, signTex, glowTex, guestTex, cv, tex, rr } from './dio-tex.js';
-import { building, construction, gateHangar, radioTower, tree, pixelSprite, mats, blob, applySeason, celebration, treeTops } from './dio-build.js';
+import { building, construction, gateHangar, parkGate, radioTower, tree, pixelSprite, mats, blob, applySeason, celebration, treeTops } from './dio-build.js';
 
 const D2R = Math.PI / 180;
-const QUAD = { play: [-1, 1], ask: [1, 1], learn: [-1, -1], rest: [1, -1] }; // 手前左・手前右・奥左・奥右
+const QUAD = { play: [-1, 1], view: [1, 1] }; // 手前左＝遊ぶ・手前右＝鑑賞（奥の2面はガレージ）
+const SHOP_LAND = 'play'; // おみやげ屋は門の左どなり＝この区画のいちばん門寄りの1区画を取っておく
 const STEP = 4.8, FIRST = 4.7;   // 区画の間隔と、広場からいちばん近い区画までの距離
 /* 島は作品数に合わせて育つ：1区画に R×R 棟。いちばん多い区画が埋まったら R を1つ増やし、島を一回り広げる */
 function layout(works) {
-  const n = {}; for (const w of works) if (w.land in QUAD && w.kind !== 'tower') n[w.land] = (n[w.land] || 0) + 1;
+  const n = { [SHOP_LAND]: 1 }; for (const w of works) if (w.land in QUAD && w.kind !== 'tower') n[w.land] = (n[w.land] || 0) + 1;
   const R = Math.max(3, Math.ceil(Math.sqrt(Math.max(0, ...Object.values(n)))));
   const plots = [];
   for (let i = 0; i < R; i++) for (let j = 0; j < R; j++) plots.push([i, j]);
@@ -29,9 +31,11 @@ export function phaseOf(d = new Date()) { const h = d.getHours() + d.getMinutes(
 
 export async function createDiorama(canvas, opt) {
   const { data, onSelect = () => {}, onSlow = () => {}, reduced = false, pinsEl = null } = opt;
-  const { plots: PLOTS, HALF } = layout(data.works);
+  const { R, plots: ALLPLOTS, HALF } = layout(data.works);
+  const shopPlot = ALLPLOTS.find(p => p[0] === 0 && p[1] === R - 1);
+  const plotsOf = land => land === SHOP_LAND ? ALLPLOTS.filter(p => p !== shopPlot) : ALLPLOTS;
   treeTops.length = 0; // 作り直したときに、前の模型の木を季節替えの対象に残さない
-  const plotPos = (land, k) => { const [sx, sz] = QUAD[land], [i, j] = PLOTS[k]; return [sx * (FIRST + i * STEP), sz * (FIRST + j * STEP)]; };
+  const plotPos = (land, k) => { const [sx, sz] = QUAD[land], [i, j] = plotsOf(land)[k]; return [sx * (FIRST + i * STEP), sz * (FIRST + j * STEP)]; };
   const dprCap = Math.min(window.devicePixelRatio || 1, 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dprCap);
@@ -60,11 +64,26 @@ export async function createDiorama(canvas, opt) {
   const dash = new THREE.MeshBasicMaterial({ color: 0xf2c230, toneMapped: false });
   for (let t = -HALF + 1; t < HALF - 1; t += 1.6) { if (Math.abs(t) < 4.6) continue; flat(.12, .7, dash, 0, t, .03); flat(.7, .12, dash, t, 0, .031); }
 
+  /* 奥のガレージ：コンクリートの作業場と、東へのびる滑走路 */
+  const apron = new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: .95, transparent: true, opacity: .8, depthWrite: false });
+  flat(HALF - 2.2, HALF - 2.4, apron, -(HALF / 2 + .5), -(HALF / 2 + .6), .011);
+  flat(HALF - 2.2, HALF - 2.4, apron, HALF / 2 + .5, -(HALF / 2 + .6), .011);
+  const RWZ = -6.2, RW0 = 2.4, runMat = new THREE.MeshStandardMaterial({ color: 0x5d6472, roughness: .9 });
+  flat(HALF - RW0, 2.5, runMat, (HALF + RW0) / 2, RWZ, .02);
+  const white = new THREE.MeshBasicMaterial({ color: 0xf4f1e8, toneMapped: false });
+  for (let x = RW0 + 1.4; x < HALF - 1; x += 1.7) flat(.9, .14, white, x, RWZ, .032);
+  for (const dz of [-.9, -.55, -.2, .2, .55, .9]) flat(.7, .16, white, RW0 + .6, RWZ + dz, .032);
+  /* お店の前の小道（手前の2面）。お客さんは草でなく この道を歩いて入口へ行く */
+  const walk = new THREE.MeshStandardMaterial({ color: 0xe9dcc0, roughness: .95 });
+  const walkLen = FIRST + (R - 1) * STEP + 1.1; // いちばん外の建物（幅3.6）の外側まで
+  for (const sx of [-1, 1]) for (let j = 0; j < R; j++) flat(walkLen, 1.25, walk, sx * (1.4 + walkLen / 2), FIRST + j * STEP + 1.75, .013);
+
   /* 区画：地面の色むら＋地面に描いた区画名（遠くからでも読める） */
-  for (const land of data.lands) {
-    const [sx, sz] = QUAD[land.id];
+  const landsOnMap = data.lands.filter(l => l.id in QUAD).concat({ id: 'base', name: 'ガレージ', en: 'GARAGE', color: '#8a8f99', back: true });
+  for (const land of landsOnMap) {
+    const [sx, sz] = land.back ? [-1, -1] : QUAD[land.id];
     const tint = new THREE.MeshBasicMaterial({ color: new THREE.Color(land.color), transparent: true, opacity: .1, depthWrite: false });
-    flat(HALF - 1.8, HALF - 1.8, tint, sx * (HALF / 2 + .7), sz * (HALF / 2 + .7), .012);
+    if (!land.back) flat(HALF - 1.8, HALF - 1.8, tint, sx * (HALF / 2 + .7), sz * (HALF / 2 + .7), .012);
     const c = cv(512, 128), x = c.getContext('2d');
     x.fillStyle = 'rgba(255,255,255,.92)'; x.textBaseline = 'middle';
     x.font = '900 86px "Zen Kaku Gothic New", sans-serif'; x.fillText(land.name, 8, 66);
@@ -95,17 +114,30 @@ export async function createDiorama(canvas, opt) {
     items.push({ w, g, base: g.position.clone() });
   }
   const careRings = items.map(it => it.g.userData.care).filter(Boolean);
+  // 管制塔（X）＝園の真ん中。おみやげ屋＝門の左どなり。事務所（相談）＝奥の右のガレージ
   const towerW = data.works.find(w => w.kind === 'tower');
-  if (towerW) { const t = radioTower(towerW); t.position.set(0, 0, -(HALF - 1.9)); scene.add(t); items.push({ w: towerW, g: t, base: t.position.clone() }); }
-  const gate = gateHangar(); gate.position.set(0, 0, HALF - 2.4); scene.add(gate);
+  if (towerW) { const t = radioTower(towerW); t.position.set(0, 0, 0); scene.add(t); items.push({ w: towerW, g: t, base: t.position.clone() }); }
+  const SPOTS = { shop: [-(FIRST + shopPlot[0] * STEP), FIRST + shopPlot[1] * STEP], office: [5.4, -(HALF - 5.6)] };
+  for (const w of data.works) if (SPOTS[w.spot]) {
+    const g = building(w, false); g.position.set(SPOTS[w.spot][0], 0, SPOTS[w.spot][1]); g.userData.s = 1; scene.add(g);
+    items.push({ w, g, base: g.position.clone() });
+  }
+  const gate = parkGate(data.park.name, 'SASANOHA LAND ─ 入口'); gate.position.set(0, 0, HALF - 1.5); scene.add(gate);
+  const garage = gateHangar('GARAGE', 'ガレージ ─ 整備中'); garage.scale.setScalar(1.45); garage.position.set(HALF - 6.2, 0, -(HALF - 5.2)); scene.add(garage);
   const nextNo = data.nextNo || 'F-' + String(data.works.filter(w => !w.facility).length + 1).padStart(2, '0');
-  const site = construction(data.construction, nextNo); scene.add(site.g);
+  const SITE = [-(HALF - 8), -(HALF - 7.4)], CRANE = [-4, -7.2]; // 作りかけの機体は奥の左。クレーンは真ん中寄り
+  const site = construction(data.construction, nextNo, [CRANE[0] - SITE[0], CRANE[1] - SITE[1]]); site.g.position.set(SITE[0], 0, SITE[1]); scene.add(site.g);
 
   /* 空いている区画と島の縁に木 */
-  for (const land of Object.keys(QUAD)) for (let k = (byLand[land] ?? -1) + 1; k < PLOTS.length; k++) {
+  for (const land of Object.keys(QUAD)) for (let k = (byLand[land] ?? -1) + 1; k < plotsOf(land).length; k++) {
     const [x, z] = plotPos(land, k);
-    for (let i = 0; i < 3; i++) tree(x + rr(-1.4, 1.4), z + rr(-1.2, 1.2), rr(.8, 1.25), scene);
+    for (let i = 0; i < 4; i++) tree(x + rr(-1.5, 1.5), z + rr(-1.2, .6), rr(.8, 1.25), scene);
   }
+  // 園とガレージの境目の並木・建物のあいだ・ガレージのすみ
+  for (const sx of [-1, 1]) for (let x = 5.2; x < HALF - 1.2; x += rr(1.5, 2.1)) tree(sx * x, -2.5 + rr(-.25, .25), rr(.85, 1.2), scene);
+  const inFoot = (x, z) => items.some(({ g }) => { const f = g.userData.foot, k = g.userData.s || 1; return f && Math.abs(x - g.position.x) < f[0] * k / 2 + .6 && Math.abs(z - g.position.z) < f[1] * k / 2 + .6; }); // 建物（大きくした主力も）にめりこむ木は植えない
+  for (const sx of [-1, 1]) for (let i = 0; i < R - 1; i++) for (let j = 0; j < R; j++) { const x = sx * (FIRST + i * STEP + STEP / 2), z = FIRST + j * STEP - .7 + rr(-.3, .3); if (!inFoot(x, z)) tree(x, z, rr(.7, 1), scene); }
+  for (const [x, z] of [[-(HALF - 2), -(HALF - 2.2)], [-(HALF - 3.6), -(HALF - 1.8)], [-(HALF - 1.8), -(HALF - 4.4)], [HALF - 2, -(HALF - 1.8)], [-5, -(HALF - 2)], [-3.2, -(HALF - 2.6)], [3, -(HALF - 2)]]) tree(x, z, rr(.9, 1.3), scene);
   for (let t = -HALF + 1; t < HALF; t += rr(1.6, 2.6)) {
     if (Math.abs(t) > 2.5) { tree(t, -HALF + .8, rr(.7, 1.1), scene); tree(-HALF + .8, t, rr(.7, 1.1), scene); tree(HALF - .8, t, rr(.7, 1.1), scene); }
   }
@@ -126,27 +158,31 @@ export async function createDiorama(canvas, opt) {
   const PX = (opt.base || '') + 'assets/px/';
   const cast = [];
   const put = (a, b, x, z, unit) => { const s = pixelSprite(PX + a, b && PX + b, unit); s.position.set(x, 0, z); scene.add(s); cast.push(s); return s; };
-  put('marshaller_green_A.png', 'marshaller_green_B.png', 1.9, HALF - 5.4);
-  put('marshaller_blue_A.png', 'marshaller_blue_B.png', -2.0, 5.2);
-  put('marshaller_red_A.png', 'marshaller_red_B.png', 5.2, -2.0);
-  put('welder_a.png', 'welder_b.png', -2.2, 2.6);
-  put('mech_a.png', 'mech_b.png', 2.4, 2.9);
-  put('forklift_a.png', 'forklift_b.png', 3.6, .3, .034);
-  put('crate_a.png', null, -3.0, -2.6, .034); put('barrel.png', null, -2.4, -3.0, .034);
-  put('plane_long.png', null, HALF - 3.2, 0, .05);  // 東の誘導路の端に駐機
+  // 作業員さんは奥のガレージで働く（園の中には出てこない）
+  put('marshaller_green_A.png', 'marshaller_green_B.png', RW0 + .2, RWZ + 2.1);        // 滑走路の出発係
+  put('marshaller_blue_A.png', 'marshaller_blue_B.png', HALF - 9.4, -(HALF - 8.6));     // 格納庫の前
+  put('marshaller_red_A.png', 'marshaller_red_B.png', CRANE[0] + 1.3, CRANE[1] + 1.1);   // クレーンの合図係
+  put('welder_a.png', 'welder_b.png', SITE[0] - 1.6, SITE[1] + 2.5);
+  put('mech_a.png', 'mech_b.png', SITE[0] + 1.9, SITE[1] + 2.7);
+  put('painter_a.png', 'painter_b.png', SITE[0] + .2, SITE[1] + 3.0);
+  put('forklift_a.png', 'forklift_b.png', SITE[0] + 5.2, SITE[1] + 4.6, .034);
+  put('crate_a.png', null, SITE[0] + 4.4, SITE[1] - 1.2, .034); put('barrel.png', null, SITE[0] + 4.9, SITE[1] - .4, .034); put('crate_b.png', null, SITE[0] - 4.4, SITE[1] + 3.2, .034);
+  put('plane_short.png', null, HALF - 6.2, -(HALF - 9.6), .05);  // 格納庫の前で出番待ち
+  const flyer = put('plane_long.png', null, RW0 + 2, RWZ, .05); // 滑走路から飛び立つ機体
+  let flyT = Math.random() * 6; flyer.userData.tA.userData.ready.then(t => { flyer.userData.ok = !!t; });
 
   /* ---------- お客さん（来園者）：十字の道の端から入り、道を歩いて建物の入口へ入り、しばらくして出てくる ----------
      当たり判定には入れない（タップは建物だけが受ける）。経路は障害物の箱と当てて、通れる道だけを使う */
-  const boxes = [[-3.8, -3.8, 3.8, 3.8], [-2.6, HALF - 4.9, 2.6, HALF], [-1.6, -HALF, 1.6, -(HALF - 3.4)]]; // 工事現場・玄関・無線塔
+  const boxes = [[-1.7, -1.7, 1.7, 1.7], [-3.1, HALF - 2.1, -1.9, HALF - .9], [1.9, HALF - 2.1, 3.1, HALF - .9]]; // 管制塔・門の柱2本
   for (const { g, w } of items) if (g.userData.foot) {
     const [fw, fd] = g.userData.foot, s = g.userData.s || 1, p = g.position;
     boxes.push([p.x - fw * s / 2 - .3, p.z - fd * s / 2 - .3, p.x + fw * s / 2 + .3, p.z + fd * s / 2 + .1]);
     if (w.flagship) { const x = p.x + (-fw / 2 - .35) * s, z = p.z + (fd / 2 + .2) * s; boxes.push([x - .45, z - .45, x + .45, z + .45]); } // 主力の旗竿
   }
-  for (const land of Object.keys(QUAD)) for (let k = (byLand[land] ?? -1) + 1; k < PLOTS.length; k++) { const [x, z] = plotPos(land, k); boxes.push([x - 2.2, z - 2, x + 2.2, z + 2]); } // 空き区画の木
+  for (const land of Object.keys(QUAD)) for (let k = (byLand[land] ?? -1) + 1; k < plotsOf(land).length; k++) { const [x, z] = plotPos(land, k); boxes.push([x - 2.2, z - 2, x + 2.2, z + 1]); } // 空き区画の木
   const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .25); for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; if (boxes.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3])) return false; } return true; };
-  // 道の端：南＝玄関の格納庫の裏、北＝無線塔の前、東＝駐機中の機体のそば、西＝島の縁
-  const ARMS = [{ s: [0, HALF - 5.2], ax: 'z' }, { s: [0, -(HALF - 3.7)], ax: 'z' }, { s: [HALF - 4.6, 0], ax: 'x' }, { s: [-(HALF - 1.2), 0], ax: 'x' }];
+  // お客さんは入口の門から入る（奥のガレージ側からは来ない）
+  const ARMS = [{ s: [0, HALF - .6], ax: 'z' }];
   for (const A of ARMS) A.routes = [];
   for (const it of items) {
     const u = it.g.userData; if (!u.foot) continue;
@@ -296,6 +332,7 @@ export async function createDiorama(canvas, opt) {
   function setIdle(on) { idle = on && !reduced; heroOn = on; if (!on) goal.az = 0; heroShift(); }
   /* 区画を選んだら、その区画の真ん中へ寄る */
   function focusLand(land) {
+    if (land === 'base') { Object.assign(goal, { tx: 0, ty: 0, tz: -HALF * .42, zoom: .62, el: 40 }); if (reduced) Object.assign(cur, goal); return; }
     if (!land || !QUAD[land]) { Object.assign(goal, { tx: home.tx, ty: home.ty, tz: home.tz, zoom: 1, el: home.el }); return; }
     const [sx, sz] = QUAD[land];
     Object.assign(goal, { tx: sx * HALF * .48, ty: 0, tz: sz * HALF * .48 + 1, zoom: .55, el: 42 });
@@ -353,6 +390,10 @@ export async function createDiorama(canvas, opt) {
     placeCamera();
     if (!reduced) {
       site.jib.rotation.y += dt * .12;
+      // 滑走路：走りだして 東の端で浮き 空へ消える。少し休んでまた次の便
+      flyT += dt; const ft = flyT % 15, fm = flyer.material;
+      if (ft < 9 && flyer.userData.ok) { const u = ft / 9, x = RW0 + 2 + (HALF + 9 - RW0) * u * u, up = Math.max(0, x - (HALF - 5)); flyer.position.set(x, up * up * .05, RWZ); fm.opacity = Math.min(1, ft * 2, Math.max(0, 1 - (x - HALF - 3) / 5)); flyer.visible = true; }
+      else flyer.visible = false;
       site.beam.material.rotation += dt * 3;
       site.beaconMat.emissiveIntensity = 1.2 + Math.sin(nowT / 160) * .6;
       if (careRings.length) { const beat = 1 + Math.sin(nowT / 420) * .06; for (const c of careRings) c.scale.setScalar(beat); }

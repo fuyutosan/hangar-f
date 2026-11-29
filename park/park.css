@@ -1,5 +1,5 @@
 [hidden]{display:none!important}
-/* HANGAR F. 園 ── 見た目
+/* ササノハランド（旧 HANGAR F.）園 ── 見た目
    白い紙の上に、空と模型。シロタは暗い背景が見にくいので、明るい地を基本にする。 */
 :root{
   --paper:#fbf8f2; --card:#ffffff; --ink:#1f2430; --sub:#5c6372; --line:#e7e0d3;
@@ -231,3 +231,10 @@ body.in-park{overflow:hidden}
 }
 .tag-star{background:var(--c);color:#fff}
 .tag-care{background:#13774a}
+
+/* ササノハランド：名前がカタカナで長くなったので、折り返さない・狭い幅では英字の添え書きを隠す */
+.brand,.brand b,.btn-enter.mini,.pk-title b{white-space:nowrap}
+.brand b,.pk-title b{font-family:"Zen Kaku Gothic New",sans-serif;letter-spacing:.02em}
+.brand b{font-size:19px}
+.sh-name{font-family:"Zen Kaku Gothic New",sans-serif;font-size:clamp(34px,10vw,96px);white-space:nowrap}
+@media (max-width:480px){.brand small{display:none}}

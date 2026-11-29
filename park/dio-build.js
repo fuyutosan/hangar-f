@@ -63,7 +63,7 @@ const builders = {
     const dome = mesh(new THREE.SphereGeometry(1.6, 28, 14, 0, TAU, 0, Math.PI / 2), std(w.color, .45, .1), 0, 2.05, 0, g); dome.scale.z = .82;
     cyl(.05, .05, 1.1, std('#d9d2c4', .4, .6), 0, 3.9, 0, g);
     const flag = box(.5, .3, .02, std(w.color, .6), .26, 4.3, 0, g);
-    sign(w.name, 'PLAY', w.color, 2.6, g, 0, 1.45, 1.32);
+    sign(w.name, w.sub || 'PLAY', w.color, 2.6, g, 0, 1.45, 1.32);
     screen(w.shot, 1.5, .94, w.color, g, 0, .62, 1.33);
     return { h: 4.5, foot: [3.4, 2.8], flag };
   },
@@ -76,7 +76,7 @@ const builders = {
     const rim = rbox(1.5, 3.05, .12, .1, std('#1d2230', .4, .2), 0, 2.15, .82, g);
     screen(w.shotM || w.shot, 1.3, 2.82, w.color, g, 0, 2.15, .9);
     box(2.3, .14, 1.7, std(w.color, .5), 0, 4.25, 0, g);
-    sign(w.name, 'APP', w.color, 2.2, g, 0, .5, .82);
+    sign(w.name, w.sub || 'APP', w.color, 2.2, g, 0, .5, .82);
     return { h: 4.4, foot: [2.4, 1.8] };
   },
   /* 学ぶ：柱のある図書館（破風屋根） */
@@ -90,7 +90,7 @@ const builders = {
     roof.rotation.x = Math.PI; g.add(roof);
     const win = windowsOn(std('#d7cbb0', .5, 0, { emissive: C('#ffd59a'), emissiveMap: windowsTex(4, 2, .8), emissiveIntensity: 0 }));
     box(2.6, 1.2, .02, win, 0, 1.3, .81, g);
-    sign(w.name, w.en || 'LEARN', w.color, 2.6, g, 0, 2.5, 1.12);
+    sign(w.name, w.en || w.sub || 'WATCH', w.color, 2.6, g, 0, 2.5, 1.12);
     if (w.shot) screen(w.shot, 1.2, .75, w.color, g, 0, 1.18, .84);
     return { h: 3.4, foot: [3.6, 2.8] };
   },
@@ -103,7 +103,7 @@ const builders = {
     const win = windowsOn(std('#e7dcc6', .4, 0, { emissive: C('#ffe0a8'), emissiveMap: windowsTex(2, 1, 1), emissiveIntensity: 0 }));
     box(2.8, 1.1, .02, win, 0, .85, 1.21, g);
     if (w.shot) screen(w.shot, 1.5, .94, w.color, g, -.45, .9, 1.25);
-    sign(w.name, 'ASK', w.color, 2.6, g, 0, 2.95, .9);
+    sign(w.name, w.sub || 'SHOP', w.color, 2.6, g, 0, 2.95, .9);
     return { h: 3.3, foot: [3.4, 2.6] };
   },
   /* 発信：note＝書斎、YouTube＝映写館（電球の縁取り） */
@@ -171,7 +171,7 @@ function addFlagship(g, info, col) {
 }
 
 /* 中央の工事現場：布をかぶった次期機体・足場・クレーン・回転灯1つ・日付札 */
-export function construction(cn, nextNo) {
+export function construction(cn, nextNo, craneAt = [2.9, -2.4]) {
   const g = new THREE.Group(); g.name = 'construction';
   box(7.2, .12, 7.2, std('#b9ad98', .95), 0, .06, 0, g);
   // 柵
@@ -190,7 +190,7 @@ export function construction(cn, nextNo) {
   for (let i = 0; i < 4; i++) for (const z of [-1.9, 1.9]) cyl(.04, .04, 3, pipe, -1.5 + i, 1.5, z, g, 6);
   for (const y of [1, 2, 2.95]) for (const z of [-1.9, 1.9]) box(3.1, .05, .05, pipe, 0, y, z, g);
   // クレーン（格子の柱＋旋回する腕＋吊り荷）。遠くから見える高さと太さにする＝園の目印
-  const crane = new THREE.Group(); crane.position.set(2.9, 0, -2.4); g.add(crane);
+  const crane = new THREE.Group(); crane.position.set(craneAt[0], 0, craneAt[1]); g.add(crane);
   const yel = std('#ffc531', .45, .2), dark = std('#2b2f38', .5, .4);
   const lat = new THREE.MeshStandardMaterial({ map: latticeTex(), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: .5, metalness: .2 });
   lat.map.wrapT = THREE.RepeatWrapping; lat.map.repeat.set(1, 6);
@@ -213,8 +213,8 @@ export function construction(cn, nextNo) {
   return { g, jib, beam, beaconMat, load };
 }
 
-/* 玄関棟：かまぼこ屋根の格納庫「HANGAR F.」 */
-export function gateHangar() {
+/* かまぼこ屋根の格納庫（奥のガレージ） */
+export function gateHangar(name = 'GARAGE', sub = 'ガレージ ─ 作業員のみ') {
   const g = new THREE.Group(); g.name = 'gate';
   // 円柱の上半分を前後方向（z）に寝かせる。θ=π/2〜3π/2 が回転後の上側になる
   const shellGeo = new THREE.CylinderGeometry(2.4, 2.4, 4.6, 28, 1, true, Math.PI / 2, Math.PI); shellGeo.rotateX(Math.PI / 2);
@@ -223,13 +223,31 @@ export function gateHangar() {
   const front = new THREE.Mesh(new THREE.CircleGeometry(2.4, 28, 0, Math.PI), capMat); front.position.set(0, 0, 2.3); g.add(front);
   const back = front.clone(); back.position.z = -2.3; back.rotation.y = Math.PI; g.add(back);
   const shutter = box(2.2, 1.9, .05, std('#d7d9dd', .5, .5), 0, .95, 2.33, g);
-  const sh = sign('HANGAR F.', '第F格納庫 ─ 入口', '#ffb547', 3.0, g, 0, 2.55, 2.35);
+  const sh = sign(name, sub, '#ffb547', 3.0, g, 0, 2.55, 2.35);
   blob(6.5, 6.5, g);
   glow('255,190,110', 3.2, g, 0, 2.2, 2.6);
   return g;
 }
 
-/* 無線塔（X）：管制塔の形。頭がゆっくり光る */
+/* 入口の門：笹色の柱2本とアーチの看板。お客さんは下をくぐる */
+export function parkGate(name, sub) {
+  const g = new THREE.Group(); g.name = 'gate';
+  const post = std('#f4efe4', .7), green = std('#5fae4e', .55), cap = std('#ffc531', .5);
+  for (const x of [-2.5, 2.5]) {
+    rbox(.9, 3.4, .9, .12, post, x, 1.7, 0, g);
+    box(1.05, .3, 1.05, green, x, .15, 0, g);
+    box(1.05, .22, 1.05, green, x, 3.5, 0, g);
+    mesh(new THREE.SphereGeometry(.34, 14, 10), cap, x, 3.9, 0, g);
+    glow('255,210,130', 2.2, g, x, 3.9, .3);
+  }
+  rbox(6.2, 1.25, .5, .14, green, 0, 4.05, 0, g);
+  const t = signTex(name, { sub, accent: '#5fae4e' });
+  for (const [z, ry] of [[.27, 0], [-.27, Math.PI]]) { const m = mesh(new THREE.PlaneGeometry(5.4, 5.4 * 160 / 512), basic(t, { transparent: true }), 0, 4.05, z, g); m.rotation.y = ry; }
+  blob(7, 2.6, g);
+  return g;
+}
+
+/* 管制塔（X）。頭がゆっくり光る */
 export function radioTower(w) {
   const g = new THREE.Group(); g.name = w.id;
   const wall = std('#eef0f3', .6);
@@ -239,7 +257,7 @@ export function radioTower(w) {
   cyl(.03, .03, 1.4, std('#2b2f38', .5), 0, 7.4, 0, g, 6);
   const bm = std('#5fe3a1', .3, 0, { emissive: C('#5fe3a1'), emissiveIntensity: 1.2 }); cyl(.1, .1, .14, bm, 0, 8.1, 0, g, 10);
   glow('120,255,190', 1.8, g, 0, 8.1, 0);
-  sign(w.name, 'RADIO', w.color, 2.2, g, 0, 1.4, .95);
+  sign(w.name, 'TOWER', w.color, 2.2, g, 0, 1.4, .95);
   blob(3, 3, g);
   const hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 8.5, 2.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 4.2; hit.userData.id = w.id; g.add(hit);
   g.userData = { id: w.id, h: 8, hit };
