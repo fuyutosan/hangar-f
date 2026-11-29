@@ -256,8 +256,15 @@ function leavePark() {
   if (!heroVis || D?.slow) D?.pause();
   lastFocus?.focus?.({ preventScroll: true });
 }
+// 名札の名前：ぜんぶ出す／すっきり（HOT と NEW だけ名前・ほかは丸いしるしだけ）。せまい画面は すっきり から始める
+function setNames(all, keep) {
+  $('#pins').classList.toggle('lite', !all);
+  const b = $('#pk-names'); b.setAttribute('aria-pressed', all); b.lastElementChild.textContent = all ? '名前をしまう' : '名前をぜんぶ出す';
+  if (keep) store.set('sl-names', all ? 'all' : 'lite');
+}
 function buildParkUI() {
   if (buildParkUI.done) return; buildParkUI.done = true;
+  { const s = store.get('sl-names'); setNames(s ? s === 'all' : !matchMedia('(max-width:600px)').matches); }
   const tabs = [['all', 'すべて', '#1f2430'], ...DATA.lands.map(l => [l.id, l.name, l.color])]; // ガレージの札を押すと奥へ寄る
   $('#pk-tabs').innerHTML = tabs.map(([id, n, c]) => `<button type="button" role="tab" data-land="${id}" aria-selected="${id === 'all'}" style="--c:${c}">${esc(n)}</button>`).join('')
     + `<button type="button" class="omakase" data-omakase>${DICE}おまかせ</button><button type="button" data-history aria-expanded="false" style="--c:var(--play)">⏳ 時間</button>`;
@@ -338,7 +345,7 @@ async function main() {
   const since = sinceLast();
   renderBoard(since); renderNow(); renderGuide(); renderTheater(); renderExit(); renderLog(); renderPick();
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-enter],[data-omakase],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help');
+    const t = e.target.closest('[data-enter],[data-omakase],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help,#pk-names');
     if (!t) return;
     if (t.matches('[data-enter]')) enterPark();
     else if (t.matches('[data-omakase]')) { if (document.body.classList.contains('in-park')) omakase(); else enterPark().then(() => document.body.classList.contains('in-park') && wait(RM ? 0 : 2100).then(omakase)); }
@@ -352,6 +359,7 @@ async function main() {
     else if (t.matches('[data-leave]')) leavePark();
     else if (t.matches('.yt[data-yt]')) playYT(t);
     else if (t.id === 'share-park') share(null);
+    else if (t.id === 'pk-names') setNames($('#pins').classList.contains('lite'), true);
     else if (t.id === 'pk-help') { const p = $('#pk-tip'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', !p.hidden); }
   });
   $('#pk-range').addEventListener('input', e => setHistory(+e.target.value));

@@ -279,3 +279,10 @@ body.in-park{overflow:hidden}
 .news time{font:900 13px/1 var(--en);color:#5b6474}.news .tag-new{margin-left:6px}
 @media (prefers-reduced-motion:reduce){.pin.hot em,.pick.flip>*{animation:none}}
 @media (max-width:480px){.hero-lead{font-size:13.5px;line-height:1.75}.pick{margin-top:12px;padding:6px 10px 6px 6px}.pick img,.pick .glyph{width:46px;height:46px}.pick small{display:none}.pick b{font-size:16px}.btn-omakase{margin-top:6px;font-size:12.5px}}
+
+/* 名札のすっきり表示：HOT と NEW と 選んだ建物だけ名前を出し ほかは小さな丸だけ（スマホでごちゃつかないように） */
+#pins.lite .pin:not(.hot):not(.new):not(.on):not(.spot) span{display:none}
+#pins.lite .pin:not(.hot):not(.new):not(.on):not(.spot) i{width:20px;height:20px;font-size:11px}
+.pk-names{display:flex;align-items:center;gap:5px;margin:0 12px 8px auto;border:0;cursor:pointer;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;padding:7px 12px;font:700 12.5px/1 var(--jp);box-shadow:0 3px 10px rgba(20,30,50,.15);white-space:nowrap}
+.pk-names[aria-pressed="true"]{background:var(--ink);color:#fff}
+.pk-names[aria-pressed="true"] circle{fill:var(--ink)}

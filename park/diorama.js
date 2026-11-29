@@ -344,7 +344,7 @@ export async function createDiorama(canvas, opt) {
     if (reduced) Object.assign(cur, goal);
   }
   function select(id) {
-    selId = id; for (const { b } of pins) b.classList.toggle('on', b.dataset.id === id);
+    selId = id; for (const P of pins) { P.b.classList.toggle('on', P.b.dataset.id === id); P.w = 0; } // 選ぶと名前が出て幅が変わるので測り直す
     const it = items.find(i => i.w.id === id);
     if (!it) { Object.assign(goal, { tx: home.tx, ty: home.ty, tz: home.tz, zoom: 1, el: home.el }); return; }
     const p = it.g.position;
@@ -375,7 +375,7 @@ export async function createDiorama(canvas, opt) {
   const v = new THREE.Vector3();
   let selId = null;
   function placePins() {
-    const near = cur.zoom < .62; if (near !== placePins.near) { placePins.near = near; for (const P of pins) P.w = 0; } // 寄ると文字が大きくなるので 名札の幅を測り直す
+    const near = cur.zoom < .62, lite = !!pinsEl?.classList.contains('lite'); if (near !== placePins.near || lite !== placePins.lite) { placePins.near = near; placePins.lite = lite; for (const P of pins) P.w = 0; } // 寄ると文字が大きくなるので 名札の幅を測り直す
     pinsEl?.classList.toggle('near', near);
     // 名前はいつも出す。手前の建物から順に置き、名札どうしが重なったら奥のほうを上へよける
     const live = [];
