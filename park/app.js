@@ -18,12 +18,15 @@ const FAKE = (t => /^\d{4}-\d{2}-\d{2}$/.test(t) && !isNaN(day(t)) && ymd(day(t)
 const NOW = FAKE ? new Date(day(FAKE).getTime() + (REAL - day(ymd(REAL)))) : REAL;
 const TODAY = ymd(NOW);
 
-let DATA, KIROKU = {}, ATT = [], BYID = {}, LANDS = {}, D = null, dioP = null, heroVis = true, SEASON, CELEB = '', CARE = [];
+let DATA, KIROKU = {}, NEWS = [], ATT = [], BYID = {}, LANDS = {}, D = null, dioP = null, heroVis = true, SEASON, CELEB = '', CARE = [];
+const byPush = (a, b) => ((b.push || 0) - (a.push || 0)) || b.date.localeCompare(a.date); // 力を入れているもの → 新しいもの の順
 
 /* ---------- データ ---------- */
 async function load() {
   // 正本と整備記録は同時に読む（整備記録が読めなくても園は開く）
-  const [r, k] = await Promise.all([fetch('works.json', { cache: 'no-cache' }), fetch('kiroku.json', { cache: 'no-cache' }).then(x => x.json()).catch(() => ({}))]);
+  const [r, k, nw] = await Promise.all([fetch('works.json', { cache: 'no-cache' }), fetch('kiroku.json', { cache: 'no-cache' }).then(x => x.json()).catch(() => ({})), fetch('news.json', { cache: 'no-cache' }).then(x => x.json()).catch(() => ({}))]);
+  // 公式HPのお知らせ（sync_hp.py が写したもの）。読めなくても園は開く。リンクは https だけ通す
+  NEWS = (Array.isArray(nw?.items) ? nw.items : []).filter(n => n && typeof n.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date) && /^https:\/\//.test(n.url)).slice(0, 4);
   DATA = await r.json();
   // 整備記録は自動生成だが、形が崩れていても園は開く（読めない項目は捨てる）
   const ok = e => e && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date);
@@ -33,7 +36,7 @@ async function load() {
   for (const w of DATA.works) w.sub = w.limited ? '期間限定' : LANDS[w.land]?.en;
   ATT = DATA.works.filter(w => !w.facility).sort((a, b) => a.date.localeCompare(b.date));
   ATT.forEach((w, i) => { w.no = 'F-' + String(i + 1).padStart(2, '0'); });
-  for (const w of DATA.works) { BYID[w.id] = w; w.fresh = (NOW - day(w.date)) / DAY < 7; w.host = (w.url || '').match(/^https:\/\/([a-z0-9-]+)\.pages\.dev(?:\/|$)/)?.[1]; }
+  for (const w of DATA.works) { BYID[w.id] = w; w.fresh = (NOW - day(w.date)) / DAY < 7; w.isNew = !w.hot && (NOW - day(w.date)) / DAY < 14; w.host = (w.url || '').match(/^https:\/\/([a-z0-9-]+)\.pages\.dev(?:\/|$)/)?.[1]; }
   DATA.nextNo = 'F-' + String(ATT.length + 1).padStart(2, '0');
   DATA.days = Math.floor((NOW - day(DATA.park.opened)) / DAY) + 1;
   // 次の機体の札：もう園に建った作品・45日より古いものは出さない（整備記録は日誌を書いたときしか作り直されないため）
@@ -95,7 +98,7 @@ function attHTML(w, { inCard = false } = {}) {
     <div class="att-shot">${shot ? `<img src="${esc(shot)}" alt="${esc(w.name)}の画面" loading="lazy" width="960" height="600">` : `<span class="glyph" aria-hidden="true">${esc(w.icon)}</span>`}
       ${w.no ? `<span class="att-no">${esc(w.no)}</span>` : ''}</div>
     <div class="att-body">
-      <p class="att-meta">${w.flagship ? '<span class="tag-new tag-star">主力</span>' : ''}${w.limited ? '<span class="tag-new tag-care">期間限定</span>' : ''}${w.fresh ? '<span class="tag-new">NEW</span>' : ''}${w.care ? `<span class="tag-new tag-care">手入れ ${md(w.care)}</span>` : ''}<span>${esc(land.name || '')}</span>${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span class="wait">待ち時間 0分</span></p>
+      <p class="att-meta">${w.flagship ? '<span class="tag-new tag-star">主力</span>' : ''}${w.limited ? '<span class="tag-new tag-care">期間限定</span>' : ''}${w.hot ? '<span class="tag-new tag-hot">HOT</span>' : ''}${w.isNew ? '<span class="tag-new tag-fresh">NEW</span>' : ''}${w.care ? `<span class="tag-new tag-care">手入れ ${md(w.care)}</span>` : ''}<span>${esc(land.name || '')}</span>${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span class="wait">待ち時間 0分</span></p>
       <h4 id="${inCard ? 'ct' : 't'}-${esc(w.id)}"><span class="nb">${esc(w.name)}</span></h4>
       <p class="att-one">${jp(w.one)}</p>
       <p class="att-desc">${jp(w.desc)}</p>
@@ -121,6 +124,7 @@ function renderBoard(since) {
     <div><dt>アトラクション</dt><dd>${flap(ATT.length)} <span>基</span>（発信の設備 ${DATA.works.length - ATT.length}つ）</dd></div>
     <div><dt>${since.last ? '前回から' : '最新'}</dt><dd>${news}</dd></div>
     <div><dt>きょうの園</dt><dd>${jp(seasonText(SEASON))}${CELEB ? `<br><span class="tag-new">${esc(CELEB)}</span>` : ''}</dd></div>
+    ${NEWS.length ? `<div><dt>シロタのお知らせ</dt><dd><ul class="news">${NEWS.map(n => `<li><time datetime="${esc(n.date)}">${md(n.date)}</time><a href="${esc(n.url)}" target="_blank" rel="noopener">${jp(n.text)}${n.new ? '<span class="tag-new tag-fresh">NEW</span>' : ''}</a></li>`).join('')}</ul></dd></div>` : ''}
     ${CARE.length ? `<div><dt>最近の手入れ</dt><dd>${CARE.slice(0, 3).map(w => `<a class="nb" href="#w-${esc(w.id)}">${esc(w.name)}</a>（${md(w.care)}）`).join('・')}</dd></div>` : ''}
     <div><dt>いま工事中</dt><dd>${esc(DATA.construction.label)} <b>${esc(DATA.nextNo)}</b> ── ${KIROKU.next ? jp(`新作「${KIROKU.next.name}」を建てています（${md(KIROKU.next.date)}〜）`) : jp(DATA.construction.note)}</dd></div>
     <div><dt>いまの園</dt><dd>${ph}の園（あなたの時計で ${NOW.getHours()}時）</dd></div>`;
@@ -138,7 +142,7 @@ function renderNow() {
 function renderGuide() {
   const order = DATA.lands.map(l => l.id); // 遊ぶ → 鑑賞 → ガレージ（園の裏側）
   $('#lands').innerHTML = order.map(id => {
-    const l = LANDS[id], ws = DATA.works.filter(w => w.land === id).sort((a, b) => (!!b.flagship - !!a.flagship) || (!!a.facility - !!b.facility) || b.date.localeCompare(a.date));
+    const l = LANDS[id], ws = DATA.works.filter(w => w.land === id).sort(byPush);
     return `<section class="land" id="${l.facility ? 'ask' : 'land-' + id}" style="--c:${esc(l.color)}" aria-labelledby="lh-${id}">
       <div class="land-head"><h3 id="lh-${id}">${esc(l.name)}</h3><span class="en">${esc(l.en)}</span><p>${jp(l.lead)}</p></div>
       <div class="cards">${ws.map(w => attHTML(w)).join('')}</div>
@@ -256,12 +260,12 @@ function buildParkUI() {
   if (buildParkUI.done) return; buildParkUI.done = true;
   const tabs = [['all', 'すべて', '#1f2430'], ...DATA.lands.map(l => [l.id, l.name, l.color])]; // ガレージの札を押すと奥へ寄る
   $('#pk-tabs').innerHTML = tabs.map(([id, n, c]) => `<button type="button" role="tab" data-land="${id}" aria-selected="${id === 'all'}" style="--c:${c}">${esc(n)}</button>`).join('')
-    + `<button type="button" data-history aria-expanded="false" style="--c:var(--play)">⏳ 時間</button>`;
+    + `<button type="button" class="omakase" data-omakase>${DICE}おまかせ</button><button type="button" data-history aria-expanded="false" style="--c:var(--play)">⏳ 時間</button>`;
   drawStrip();
 }
 function drawStrip() {
-  const ws = DATA.works.filter(w => curLand === 'all' || w.land === curLand).sort((a, b) => b.date.localeCompare(a.date));
-  $('#pk-strip').innerHTML = ws.map(w => `<button type="button" data-pick="${esc(w.id)}" style="--c:${esc(w.color)}"><i aria-hidden="true">${esc(w.icon)}</i><span class="nb">${esc(w.name)}</span></button>`).join('');
+  const ws = DATA.works.filter(w => curLand === 'all' || w.land === curLand).sort(byPush);
+  $('#pk-strip').innerHTML = ws.map(w => `<button type="button" data-pick="${esc(w.id)}" style="--c:${esc(w.color)}"><i aria-hidden="true">${esc(w.icon)}</i><span class="nb">${esc(w.name)}</span>${w.hot ? '<em>HOT</em>' : w.isNew ? '<em class="n">NEW</em>' : ''}</button>`).join('');
 }
 function pick(id, how) {
   const w = BYID[id]; if (!w) return;
@@ -272,6 +276,48 @@ function pick(id, how) {
   if (how !== 'tap') $(`#ct-${CSS.escape(id)}`)?.setAttribute('tabindex', '-1'), $(`#ct-${CSS.escape(id)}`)?.focus({ preventScroll: true });
 }
 function closeCard(silent) { $('#card').hidden = true; $$('#pk-strip button.on').forEach(b => b.classList.remove('on')); if (!silent) D?.select(null); }
+
+/* きょうのおすすめ：入口のカードに HOT と NEW を1つずつ めくって見せる。押すとその建物の前へ飛ぶ */
+const DICE = '<svg class="dice" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><g fill="#fff"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg>';
+function renderPick() {
+  const el = $('#hero-pick'), list = DATA.works.filter(w => w.hot || w.isNew).sort(byPush).slice(0, 6);
+  if (!el || !list.length) return;
+  let i = 0, hold = false;
+  const draw = () => {
+    const w = list[i % list.length], shot = w.shotM || w.shot || w.thumb;
+    el.dataset.model = w.id; el.style.setProperty('--c', w.color);
+    el.innerHTML = `${shot ? `<img src="${esc(shot)}" alt="" width="96" height="96">` : `<span class="glyph" aria-hidden="true">${esc(w.icon)}</span>`}
+      <span class="pick-t"><span class="pick-k"><span class="tag-new ${w.hot ? 'tag-hot' : 'tag-fresh'}">${w.hot ? 'HOT' : 'NEW'}</span>きょうのおすすめ ${i % list.length + 1}/${list.length}</span><b class="nb">${esc(w.name)}</b><small>${jp(w.one)}</small></span><span class="pick-go" aria-hidden="true">→</span>`;
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+  };
+  draw(); el.hidden = false;
+  el.addEventListener('pointerenter', () => hold = true); el.addEventListener('pointerleave', () => hold = false); // マウスを乗せているあいだは めくらない
+  if (!RM && list.length > 1) setInterval(() => { if (hold || document.hidden || !heroVis || document.body.classList.contains('in-park')) return; i++; draw(); }, 4200);
+}
+
+/* おまかせ：名札の上を光がぴょんぴょん走って 1つに止まる（HOT は3倍・NEW は2倍 当たりやすい） */
+let spinning = false;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function omakase() {
+  if (spinning || !D) return; spinning = true;
+  try {
+    closeCard(); if (curLand !== 'all') { curLand = 'all'; $$('#pk-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.land === 'all')); drawStrip(); D.focusLand(null); }
+    const pool = DATA.works.filter(w => !w.facility && w.land !== 'base'), bag = pool.flatMap(w => Array(w.hot ? 3 : w.isNew ? 2 : 1).fill(w));
+    const goal = bag[Math.floor(Math.random() * bag.length)], pin = id => $(`#pins .pin[data-id="${CSS.escape(id)}"]`);
+    if (!RM) {
+      let last = null;
+      for (let n = 0; n < 13; n++) {
+        if (!$('#card').hidden || !document.body.classList.contains('in-park')) { pin(last?.id || '')?.classList.remove('spot'); return; } // 途中で自分で選んだら そちらを優先
+        let w; do { w = pool[Math.floor(Math.random() * pool.length)]; } while (w === last && pool.length > 1);
+        if (n === 12) w = goal;
+        pin(last?.id || '')?.classList.remove('spot'); pin(w.id)?.classList.add('spot'); last = w;
+        await wait(70 + n * n * 3.2);
+      }
+      await wait(380); pin(goal.id)?.classList.remove('spot');
+    }
+    if (document.body.classList.contains('in-park')) pick(goal.id, 'strip');
+  } finally { spinning = false; }
+}
 
 /* 時間をさかのぼる：開園の日から今日まで */
 function setHistory(v) {
@@ -290,11 +336,12 @@ function setHistory(v) {
 async function main() {
   await load();
   const since = sinceLast();
-  renderBoard(since); renderNow(); renderGuide(); renderTheater(); renderExit(); renderLog();
+  renderBoard(since); renderNow(); renderGuide(); renderTheater(); renderExit(); renderLog(); renderPick();
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-enter],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help');
+    const t = e.target.closest('[data-enter],[data-omakase],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help');
     if (!t) return;
     if (t.matches('[data-enter]')) enterPark();
+    else if (t.matches('[data-omakase]')) { if (document.body.classList.contains('in-park')) omakase(); else enterPark().then(() => document.body.classList.contains('in-park') && wait(RM ? 0 : 2100).then(omakase)); }
     else if (t.dataset.model) enterPark(t.dataset.model);
     else if (t.dataset.guide) { const id = t.dataset.guide; leavePark(); const a = $(`#w-${CSS.escape(id)}`); a?.scrollIntoView({ block: 'center' }); a?.classList.add('flash'); setTimeout(() => a?.classList.remove('flash'), 2400); }
     else if (t.dataset.share) share(BYID[t.dataset.share]);

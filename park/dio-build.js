@@ -128,11 +128,24 @@ export function building(w, scaffold) {
   blob(info.foot[0] * 1.5, info.foot[1] * 1.6, g);
   if (scaffold) addScaffold(g, info);
   if (w.flagship) addFlagship(g, info, w.color);
+  const balloon = w.hot || w.isNew ? addBalloon(g, info, w.hot ? 'HOT' : 'NEW', w.hot ? '#ff4f7e' : '#ff9a3c') : null;
   const hit = new THREE.Mesh(new THREE.BoxGeometry(info.foot[0] + .8, info.h + .6, info.foot[1] + .8), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.y = (info.h + .6) / 2; hit.userData.id = w.id; g.add(hit);
-  g.userData = { id: w.id, h: info.h, hit, flag: info.flag, foot: info.foot };
+  g.userData = { id: w.id, h: info.h, hit, flag: info.flag, foot: info.foot, balloon };
   if (w.care) g.userData.care = addCare(g, info);
   return g;
+}
+
+/* おすすめの目印：屋根の上にアドバルーン（HOT＝いま力を入れているもの・NEW＝新しいもの）。ゆっくり上下にゆれる */
+function addBalloon(g, info, label, col) {
+  const [fw, fd] = info.foot, up = 2.3, b = new THREE.Group();
+  b.position.set(fw / 2 - .15, info.h + up, -fd / 2 + .25); b.userData.y = info.h + up;
+  mesh(new THREE.SphereGeometry(.55, 24, 16), std(col, .4, 0, { emissive: C(col), emissiveIntensity: .25 }), 0, 0, 0, b);
+  mesh(new THREE.TorusGeometry(.56, .045, 8, 32), std('#fff8ea', .5), 0, 0, 0, b).rotation.x = Math.PI / 2;
+  cyl(.012, .012, up, std('#f4efe4', .6), 0, -up / 2, 0, b, 6);
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .58), basic(signTex(label, { bg: col, accent: '#fff8ea', W: 320, H: 160 }), { side: THREE.DoubleSide, transparent: true }));
+  ban.position.set(0, -.98, .02); b.add(ban);
+  g.add(b); return b;
 }
 
 /* 手入れの印：14日以内に日誌で手入れした建物の足元を、緑の光の輪で囲む（上から見る模型なので名札と重ならない。昼も夜も見える） */

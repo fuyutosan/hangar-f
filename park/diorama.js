@@ -16,7 +16,10 @@ function layout(works) {
   const R = Math.max(3, Math.ceil(Math.sqrt(Math.max(0, ...Object.values(n)))));
   const plots = [];
   for (let i = 0; i < R; i++) for (let j = 0; j < R; j++) plots.push([i, j]);
-  plots.sort((a, b) => Math.max(...a) - Math.max(...b) || (a[0] + a[1]) - (b[0] + b[1]) || a[1] - b[1]); // 中心に近い順＝園は外へ増築される
+  // 見やすい順に並べる。1等地＝門からの道ぞいの2列で 奥の列より手前（画面の真ん中に大きく映り 前の建物にかくれない）
+  // 2番手＝奥の列（広場のとなり）。3番手＝いちばん外の列（スマホだと画面のはしに寄る）
+  const tier = ([i, j]) => (i < 2 && j >= 1) ? 0 : j === 0 ? 1 : 2;
+  plots.sort((a, b) => tier(a) - tier(b) || (tier(a) === 1 ? a[0] - b[0] : (a[1] - b[1] || a[0] - b[0])));
   return { R, plots, HALF: FIRST + (R - 1) * STEP + 3.7 };
 }
 
@@ -102,18 +105,20 @@ export async function createDiorama(canvas, opt) {
   /* ---------- 建物 ---------- */
   const now = opt.now || new Date();
   const byLand = {}; const items = [];
-  // 主力は区画のいちばん広場寄りに大きく建てる。それ以外は公開日順（新作ほど外側へ）
-  const sorted = [...data.works].filter(w => w.land in QUAD && w.kind !== 'tower').sort((a, b) => (!!b.flagship - !!a.flagship) || a.date.localeCompare(b.date));
+  // 力を入れているもの（works.json の push が大きいもの）から 見やすい区画へ。同じなら新しいものが先
+  const sorted = [...data.works].filter(w => w.land in QUAD && w.kind !== 'tower').sort((a, b) => ((b.push || 0) - (a.push || 0)) || b.date.localeCompare(a.date));
   for (const w of sorted) {
     const k = (byLand[w.land] = (byLand[w.land] ?? -1) + 1);
     const [x, z] = plotPos(w.land, k);
     const fresh = w.fresh ?? (now - new Date(w.date + 'T00:00:00+09:00')) / 864e5 < 7;
-    // 主力は1.15倍。大きくした分だけ区画の外側へずらし、中央の工事現場・広場・隣の区画に当てない
-    const S = w.flagship ? 1.15 : 1, push = w.flagship ? 1.05 : 0, [qx, qz] = QUAD[w.land];
+    // 主力は1.15倍。広場のとなりの区画に建つときだけ 大きくした分を外側へずらす（広場に当てない）
+    const [pi, pj] = plotsOf(w.land)[k];
+    const S = w.flagship ? 1.15 : 1, push = w.flagship && pi === 0 && pj === 0 ? 1.05 : 0, [qx, qz] = QUAD[w.land];
     const g = building(w, fresh); g.position.set(x + qx * push, 0, z + qz * push * .7); g.scale.setScalar(S); g.userData.s = S; g.userData.h *= S; scene.add(g);
     items.push({ w, g, base: g.position.clone() });
   }
   const careRings = items.map(it => it.g.userData.care).filter(Boolean);
+  const balloons = items.map(it => it.g.userData.balloon).filter(Boolean); // HOT・NEW のアドバルーン
   // 管制塔（X）＝園の真ん中。おみやげ屋＝門の左どなり。事務所（相談）＝奥の右のガレージ
   const towerW = data.works.find(w => w.kind === 'tower');
   if (towerW) { const t = radioTower(towerW); t.position.set(0, 0, 0); scene.add(t); items.push({ w: towerW, g: t, base: t.position.clone() }); }
@@ -362,7 +367,8 @@ export async function createDiorama(canvas, opt) {
   if (pinsEl) for (const it of items) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
     b.dataset.id = it.w.id; if (it.w.flagship) b.classList.add('star'); if (it.w.care) b.classList.add('care'); b.style.setProperty('--c', it.w.color);
-    b.innerHTML = `<i>${it.w.icon || '●'}</i><span>${it.w.short || it.w.name}</span>`;
+    const mark = it.w.hot ? 'HOT' : it.w.isNew ? 'NEW' : ''; if (mark) b.classList.add(mark === 'HOT' ? 'hot' : 'new');
+    b.innerHTML = `${mark ? `<em>${mark}</em>` : ''}<i>${it.w.icon || '●'}</i><span>${it.w.short || it.w.name}</span>`;
     b.addEventListener('click', () => onSelect(it.w.id, 'pin'));
     pinsEl.appendChild(b); pins.push({ b, it });
   }
@@ -380,6 +386,7 @@ export async function createDiorama(canvas, opt) {
       if (v.z > 1) { b.style.display = 'none'; continue; }
       b.style.display = ''; P.x = (v.x * .5 + .5) * W; P.y = (-v.y * .5 + .5) * H;
       if (!P.w) { P.w = b.offsetWidth; P.h = b.offsetHeight; }
+      const hw = P.w / 2 + 4; if (W > hw * 2) P.x = Math.min(W - hw, Math.max(hw, P.x)); // 名札が画面の左右にはみ出さないように
       live.push(P);
     }
     live.sort((a, c) => c.y - a.y);
@@ -414,6 +421,7 @@ export async function createDiorama(canvas, opt) {
       else flyer.visible = false;
       site.beam.material.rotation += dt * 3;
       site.beaconMat.emissiveIntensity = 1.2 + Math.sin(nowT / 160) * .6;
+      for (let n = 0; n < balloons.length; n++) { const b = balloons[n]; b.position.y = b.userData.y + Math.sin(nowT / 700 + n * 1.7) * .14; b.rotation.y = Math.sin(nowT / 1300 + n) * .25; }
       if (careRings.length) { const beat = 1 + Math.sin(nowT / 420) * .06; for (const c of careRings) c.scale.setScalar(beat); }
     }
     if (snow && !reduced) { const a = snow.geometry.attributes.position; for (let i = 1; i < a.array.length; i += 3) { a.array[i] -= dt * 1.1; if (a.array[i] < 0) a.array[i] = 14; } a.needsUpdate = true; }
