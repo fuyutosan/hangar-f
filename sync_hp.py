@@ -115,6 +115,12 @@ def main():
     msg = "公式HPのお知らせを写す" + ("（作品を追加: " + "・".join(w["name"] for w in added) + "）" if added else "")
     if git("commit", "-m", msg, "--", "news.json", "works.json", "assets/shots").returncode:
         return 1
+    if git("push", "origin", "HEAD:main").returncode == 0:
+        return 0
+    # GitHub側に先の更新があると弾かれる（整備記録の自動転記など）。取りこんでから1回だけ出し直す
+    if git("pull", "--rebase", "--autostash", "origin", "main").returncode:
+        git("rebase", "--abort")
+        return 1
     return git("push", "origin", "HEAD:main").returncode
 
 
