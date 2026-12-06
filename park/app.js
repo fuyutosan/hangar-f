@@ -93,50 +93,22 @@ function sinceLast() {
 function attHTML(w, { inCard = false } = {}) {
   const land = LANDS[w.land] || {};
   const shot = w.shot || w.thumb;
-  const meta = [w.no ? `${w.no}` : '', `公開 ${md(w.date)}${w.date.slice(0, 4) !== TODAY.slice(0, 4) ? '（' + w.date.slice(0, 4) + '）' : ''}`, w.updated ? `刷新 ${md(w.updated)}` : ''].filter(Boolean);
+  // 映像のある建物（笹友キャラバン）は 絵を押すとその場で映像が流れる
+  const pic = w.yt ? `<button type="button" class="yt" data-yt="${esc(w.yt)}" aria-label="${esc(w.name)}の映像を再生する"><img src="https://i.ytimg.com/vi/${esc(w.yt)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true">▶</span></button>`
+    : shot ? `<img src="${esc(shot)}" alt="${esc(w.name)}の画面" loading="lazy" width="960" height="600">` : `<span class="glyph" aria-hidden="true">${esc(w.icon)}</span>`;
   return `<article class="att" id="${inCard ? 'c' : 'w'}-${esc(w.id)}" style="--c:${esc(w.color || land.color)}" aria-labelledby="${inCard ? 'ct' : 't'}-${esc(w.id)}">
-    <div class="att-shot">${shot ? `<img src="${esc(shot)}" alt="${esc(w.name)}の画面" loading="lazy" width="960" height="600">` : `<span class="glyph" aria-hidden="true">${esc(w.icon)}</span>`}
-      ${w.no ? `<span class="att-no">${esc(w.no)}</span>` : ''}</div>
+    <div class="att-shot">${pic}</div>
     <div class="att-body">
-      <p class="att-meta">${w.flagship ? '<span class="tag-new tag-star">主力</span>' : ''}${w.limited ? '<span class="tag-new tag-care">期間限定</span>' : ''}${w.hot ? '<span class="tag-new tag-hot">HOT</span>' : ''}${w.isNew ? '<span class="tag-new tag-fresh">NEW</span>' : ''}${w.care ? `<span class="tag-new tag-care">手入れ ${md(w.care)}</span>` : ''}<span>${esc(land.name || '')}</span>${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span class="wait">待ち時間 0分</span></p>
       <h4 id="${inCard ? 'ct' : 't'}-${esc(w.id)}"><span class="nb">${esc(w.name)}</span></h4>
       <p class="att-one">${jp(w.one)}</p>
-      <p class="att-desc">${jp(w.desc)}</p>
-      <div class="att-btns">
-        <a class="btn-go" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.go || '開く')}</a>
-        ${inCard ? `<button type="button" class="btn-line" data-guide="${esc(w.id)}">ガイドで見る</button>` : `<button type="button" class="btn-line" data-model="${esc(w.id)}">模型で見る</button>`}
-        <button type="button" class="btn-line" data-share="${esc(w.id)}">教える</button>
-      </div>
+      ${inCard ? `<p class="att-desc">${jp(w.desc)}</p>` : ''}
+      <div class="att-btns"><a class="btn-go" href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.go || '開く')}</a></div>
     </div></article>`;
 }
 
-function renderBoard(since) {
-  const days = DATA.days;
-  const latest = [...ATT].sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date))[0];
-  const flap = s => `<span class="flap" aria-hidden="true">${[...String(s)].map(c => `<b>${esc(c)}</b>`).join('')}</span>`;
-  const ph = { day: '昼', dusk: '夕方', night: '夜' }[phaseNow()];
-  let news;
-  if (since.last && since.fresh.length) news = since.fresh.map(w => `<span class="tag-new">${w.updated && w.updated > since.last && w.date <= since.last ? '刷新' : 'NEW'}</span><a href="#w-${esc(w.id)}">${esc(w.name)}</a>`).join('、');
-  else if (since.last) news = `前回（${md(since.last)}）から、まだ増えていません。いま工事中です。`;
-  else news = `いちばん新しいのは <a href="#w-${esc(latest.id)}">${esc(latest.name)}</a>（${md(latest.updated || latest.date)}）`;
-  $('#board').innerHTML = `
-    <div><dt>開園から</dt><dd>${flap(days)} <span>日目</span><span class="sr-only" style="position:absolute;left:-999px">${days}日目</span></dd></div>
-    <div><dt>アトラクション</dt><dd>${flap(ATT.length)} <span>基</span>（発信の設備 ${DATA.works.length - ATT.length}つ）</dd></div>
-    <div><dt>${since.last ? '前回から' : '最新'}</dt><dd>${news}</dd></div>
-    <div><dt>きょうの園</dt><dd>${jp(seasonText(SEASON))}${CELEB ? `<br><span class="tag-new">${esc(CELEB)}</span>` : ''}</dd></div>
-    ${NEWS.length ? `<div><dt>シロタのお知らせ</dt><dd><ul class="news">${NEWS.map(n => `<li><time datetime="${esc(n.date)}">${md(n.date)}</time><a href="${esc(n.url)}" target="_blank" rel="noopener">${jp(n.text)}${n.new ? '<span class="tag-new tag-fresh">NEW</span>' : ''}</a></li>`).join('')}</ul></dd></div>` : ''}
-    ${CARE.length ? `<div><dt>最近の手入れ</dt><dd>${CARE.slice(0, 3).map(w => `<a class="nb" href="#w-${esc(w.id)}">${esc(w.name)}</a>（${md(w.care)}）`).join('・')}</dd></div>` : ''}
-    <div><dt>いま工事中</dt><dd>${esc(DATA.construction.label)} <b>${esc(DATA.nextNo)}</b> ── ${KIROKU.next ? jp(`新作「${KIROKU.next.name}」を建てています（${md(KIROKU.next.date)}〜）`) : jp(DATA.construction.note)}</dd></div>
-    <div><dt>いまの園</dt><dd>${ph}の園（あなたの時計で ${NOW.getHours()}時）</dd></div>`;
-}
-
-function renderNow() {
-  const g = ATT.find(w => w.flagship) || ATT.filter(w => w.land === 'play').sort((a, b) => b.date.localeCompare(a.date))[0];
-  if (!g) return;
-  const el = $('#now'); el.hidden = false; el.style.setProperty('--c', g.color);
-  $('.now-body', el).innerHTML = `<img src="${esc(g.shot)}" alt="${esc(g.name)}の画面" width="960" height="504">
-    <h3><span class="nb">${esc(g.name)}</span></h3><p class="att-one" style="margin:0">${jp(g.one)}</p>
-    <div class="att-btns"><a class="btn-go" style="--c:${esc(g.color)}" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.go)}</a><button type="button" class="btn-line" data-model="${esc(g.id)}">模型で見る</button></div>`;
+// 本日の開園情報は1行だけ
+function renderToday() {
+  $('#today').innerHTML = `<span class="nb">開園 <b>${DATA.days}</b>日目</span>・<span class="nb"><b>${ATT.length}</b>基</span>`;
 }
 
 function renderGuide() {
@@ -145,45 +117,20 @@ function renderGuide() {
     const l = LANDS[id], ws = DATA.works.filter(w => w.land === id).sort(byPush);
     return `<section class="land" id="${l.facility ? 'ask' : 'land-' + id}" style="--c:${esc(l.color)}" aria-labelledby="lh-${id}">
       <div class="land-head"><h3 id="lh-${id}">${esc(l.name)}</h3><span class="en">${esc(l.en)}</span><p>${jp(l.lead)}</p></div>
-      <div class="cards">${ws.map(w => attHTML(w)).join('')}</div>
-      ${l.facility ? deskHTML() : ''}</section>`;
+      <div class="cards">${ws.map(w => attHTML(w)).join('')}</div></section>`;
   }).join('');
 }
 
-function deskHTML() {
-  const a = DATA.ask, days = DATA.days;
-  return `<div class="desk" aria-label="相談の窓口">
-    <div><h4>できること</h4><ul class="yes">${a.can.map(s => `<li>${jp(s)}</li>`).join('')}</ul></div>
-    <div><h4>できないこと</h4><ul class="no">${a.cannot.map(s => `<li>${jp(s)}</li>`).join('')}</ul></div>
-    <div class="desk-num"><span><b>${ATT.length}</b>基 公開中</span><span><b>${days}</b>日 作りつづけて</span></div>
-    <div class="desk-cta"><a class="btn-go" style="--c:var(--ask)" href="${esc(BYID['pandasan-works'].url)}" target="_blank" rel="noopener">相談窓口へ</a><a class="btn-line" href="${esc(BYID.x.url)}" target="_blank" rel="noopener">XのDMで聞いてみる</a></div>
-  </div>`;
-}
-
-function renderTheater() {
-  const reels = DATA.media.filter(m => !m.from || NOW >= new Date(m.from));
-  $('#reels').innerHTML = reels.map(m => `<div class="reel">
-    <button type="button" class="yt" data-yt="${esc(m.yt)}" aria-label="${esc(m.title)}を再生する"><img src="https://i.ytimg.com/vi/${esc(m.yt)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play" aria-hidden="true">▶</span></button>
-    <div class="reel-cap"><h3>${esc(m.title)}</h3><p><a href="https://www.youtube.com/watch?v=${esc(m.yt)}" target="_blank" rel="noopener">YouTubeで見る</a></p></div></div>`).join('');
-}
-
-function renderLog() {
-  const es = (KIROKU.entries || []).slice(0, 6);
-  if (!es.length) return;
-  $('#log-list').innerHTML = es.map(e => `<li><time datetime="${esc(e.date)}">${esc(e.date)}</time><span>${jp(e.title)}</span></li>`).join('');
-  $('#logbook').hidden = false;
-}
-
-function renderExit() {
-  const f = [
-    ['SL101', 'X', 'いま作っているものを ひとことで', 'https://x.com/intent/follow?screen_name=shirotapandasan', 'FOLLOW'],
-    ['SL202', '相談窓口', 'パンダさんワークス ── 困りごと、ひとつ形にします', BYID['pandasan-works'].url, 'BOARDING'],
-    ['SL303', 'おみやげ屋', 'パンダさんのステッカー', BYID.suzuri.url, 'OPEN'],
-  ];
-  $('#flights').innerHTML = f.map(([no, to, sub, url, st]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener"><span class="fno">${no}</span><span class="fto">${esc(to)}<small>${jp(sub)}</small></span><span class="fgo">${st}</span></a></li>`).join('');
-  $('#stub-no').textContent = ticketNo(); $('#stub-d').textContent = `${TODAY.replace(/-/g, '.')} 入園`;
-}
 const ticketNo = () => 'F-' + TODAY.slice(5).replace('-', '');
+
+// 一覧は たたんでおき「一覧で見る」を押した人と 一覧へのリンクで来た人にだけ出す
+function openGuide() {
+  const l = $('#lands'); if (!l.hidden) return;
+  const had = document.activeElement === $('#btn-list');
+  l.hidden = false; $('#btn-list').setAttribute('aria-expanded', 'true'); $('#btn-list').hidden = true;
+  if (had) { const h = $('#lands h3'); h?.setAttribute('tabindex', '-1'); h?.focus({ preventScroll: true }); }
+}
+const wantsGuide = () => /^#(guide|land-|ask|w-)/.test(location.hash);
 function phaseNow() { const h = NOW.getHours() + NOW.getMinutes() / 60; return h >= 6.5 && h < 16.5 ? 'day' : (h >= 16.5 && h < 18.8) || (h >= 5 && h < 6.5) ? 'dusk' : 'night'; }
 
 /* ---------- 共有・動画・お知らせ ---------- */
@@ -222,7 +169,7 @@ function bootDiorama() {
 }
 function slow(ms) {
   if (!document.body.classList.contains('in-park')) { D?.setIdle(false); D?.pause(); return; }
-  leavePark(); toast('この端末では模型が重いので、ガイドでご案内します'); location.hash = '#guide';
+  leavePark(); toast('この端末では模型が重いので、ガイドでご案内します'); openGuide(); location.hash = '#guide';
 }
 
 /* 入口の模型は、入口が見えているあいだだけ動かす（電池のため） */
@@ -241,7 +188,7 @@ async function enterPark(selectId) {
     setTimeout(() => { r.hidden = true; }, 1900);
   }
   const d = await Promise.race([bootDiorama(), new Promise(r => setTimeout(() => r('late'), 3000))]);
-  if (!d || d === 'late' || d.slow) { $('#ritual').hidden = true; toast(d?.slow ? 'この端末では模型が重いので、ガイドでご案内します' : '模型の準備が間に合わなかったので、ガイドでご案内します'); location.hash = '#guide'; return; }
+  if (!d || d === 'late' || d.slow) { $('#ritual').hidden = true; toast(d?.slow ? 'この端末では模型が重いので、ガイドでご案内します' : '模型の準備が間に合わなかったので、ガイドでご案内します'); openGuide(); location.hash = '#guide'; return; }
   document.body.classList.add('in-park'); $('#park-ui').hidden = false;
   D.setIdle(false); D.resume(); D.resize(); D.watch();
   buildParkUI();
@@ -342,15 +289,18 @@ function setHistory(v) {
 /* ---------- 起動 ---------- */
 async function main() {
   await load();
-  const since = sinceLast();
-  renderBoard(since); renderNow(); renderGuide(); renderTheater(); renderExit(); renderLog(); renderPick();
+  sinceLast(); // 最後に来た日を残す（NEWの判定に使う）
+  renderToday(); renderGuide(); renderPick();
+  if (wantsGuide()) { openGuide(); try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); } catch (e) {} }
+  addEventListener('hashchange', () => wantsGuide() && openGuide());
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-enter],[data-omakase],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help,#pk-names');
+    const t = e.target.closest('[data-list],[data-enter],[data-omakase],[data-model],[data-guide],[data-share],[data-pick],#pk-tabs [data-land],[data-history],[data-close],[data-leave],.yt[data-yt],#share-park,#pk-help,#pk-names');
     if (!t) return;
-    if (t.matches('[data-enter]')) enterPark();
+    if (t.matches('[data-list]')) { openGuide(); $('#lands').scrollIntoView({ block: 'start' }); }
+    else if (t.matches('[data-enter]')) enterPark();
     else if (t.matches('[data-omakase]')) { if (document.body.classList.contains('in-park')) omakase(); else enterPark().then(() => document.body.classList.contains('in-park') && wait(RM ? 0 : 2100).then(omakase)); }
     else if (t.dataset.model) enterPark(t.dataset.model);
-    else if (t.dataset.guide) { const id = t.dataset.guide; leavePark(); const a = $(`#w-${CSS.escape(id)}`); a?.scrollIntoView({ block: 'center' }); a?.classList.add('flash'); setTimeout(() => a?.classList.remove('flash'), 2400); }
+    else if (t.dataset.guide) { const id = t.dataset.guide; leavePark(); openGuide(); const a = $(`#w-${CSS.escape(id)}`); a?.scrollIntoView({ block: 'center' }); a?.classList.add('flash'); setTimeout(() => a?.classList.remove('flash'), 2400); }
     else if (t.dataset.share) share(BYID[t.dataset.share]);
     else if (t.dataset.pick) pick(t.dataset.pick, 'strip');
     else if (t.dataset.land) { curLand = t.dataset.land; $$('#pk-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === t)); drawStrip(); closeCard(true); D?.focusLand(curLand === 'all' ? null : curLand); }

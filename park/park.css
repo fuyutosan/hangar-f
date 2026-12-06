@@ -286,3 +286,11 @@ body.in-park{overflow:hidden}
 .pk-names{display:flex;align-items:center;gap:5px;margin:0 12px 8px auto;border:0;cursor:pointer;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;padding:7px 12px;font:700 12.5px/1 var(--jp);box-shadow:0 3px 10px rgba(20,30,50,.15);white-space:nowrap}
 .pk-names[aria-pressed="true"]{background:var(--ink);color:#fff}
 .pk-names[aria-pressed="true"] circle{fill:var(--ink)}
+
+/* ===== 引き算（2026-12-06）：開園情報は1行・一覧はたたむ ===== */
+.today-line{margin:0;background:var(--paper);border-radius:28px 28px 0 0;padding:22px 16px 6px;text-align:center;font-weight:700;color:var(--sub)}
+.today-line b{color:var(--ink);font-size:1.25em}
+.guide{padding-top:14px;text-align:center}
+.guide #lands{text-align:left}
+.btn-list{display:inline-flex;align-items:center;padding:12px 22px;border-radius:99px;background:#fff;border:2px solid var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.att-shot .yt{position:absolute;inset:0;aspect-ratio:auto;height:100%}

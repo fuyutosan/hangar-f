@@ -45,7 +45,7 @@ document.documentElement.classList.add('js');
 <link rel="modulepreload" href="park/app.js">
 </head>
 <body>
-<a class="skip" href="#guide">パークガイドへ</a>
+<a class="skip" href="#guide">作品の一覧へ</a>
 
 <!-- 園の模型（3D）。読み込むまでは空のグラデーションだけ。読み上げはガイドが受けるので隠す -->
 <div id="stage" aria-hidden="true">
@@ -56,9 +56,6 @@ document.documentElement.classList.add('js');
 
 <header class="topbar">
   <a class="brand" href="#top" aria-label="ササノハランド トップへ"><b>ササノハ<i>ランド</i></b><small>SASANOHA LAND</small></a>
-  <nav class="topnav" aria-label="園内の案内">
-    <a href="#land-play">遊ぶ</a><a href="#land-view">鑑賞</a><a href="#ask">ガレージ</a><a href="#exit">出口</a>
-  </nav>
   <button type="button" class="btn-enter mini" data-enter>入園する</button>
 </header>
 
@@ -72,35 +69,18 @@ document.documentElement.classList.add('js');
     <p class="hero-lead" id="park-lead"><budoux-ja>プログラミング未経験の会社員シロタが AIといっしょに作ったアプリ・ゲーム・読みものが並ぶテーマパーク。奥のガレージでは いまも次の新作を組み立てています。</budoux-ja></p>
     <div class="hero-btns">
       <button type="button" class="btn-enter" data-enter><span>入園する</span><small>模型の園を見て回る</small></button>
-      <a class="btn-sub" href="#guide">一覧で見る</a>
     </div>
     <button type="button" class="pick" id="hero-pick" hidden></button>
-    <button type="button" class="btn-omakase" data-omakase><svg class="dice" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><g fill="#fff"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg><span class="nb">迷ったら おまかせ</span><span class="nb">── 園が1つ選びます</span></button>
   </div>
 </section>
 
-<!-- ===== 本日の開園情報 ===== -->
-<section class="today" id="today" aria-labelledby="today-t">
-  <div class="board">
-    <h2 id="today-t" class="board-t"><span class="en">TODAY</span>本日の開園情報</h2>
-    <dl class="board-rows" id="board">
-      <div><dt>開園から</dt><dd>…</dd></div>
-    </dl>
-  </div>
-  <article class="now" id="now" aria-labelledby="now-t" hidden>
-    <h2 class="now-k" id="now-t">園の主力 ── いますぐ遊べる</h2>
-    <div class="now-body"></div>
-  </article>
-</section>
+<!-- ===== 本日の開園情報（1行） ===== -->
+<p class="today-line" id="today"></p>
 
 <!-- ===== パークガイド（正本） ===== -->
-<section class="guide" id="guide" aria-labelledby="guide-t">
-  <header class="sec-head">
-    <p class="en">PARK GUIDE</p>
-    <h2 id="guide-t">パークガイド</h2>
-    <p class="sec-lead"><budoux-ja>さわって遊ぶものは「遊ぶ」。見るもの読むものは「鑑賞」。模型の園と同じ内容です。</budoux-ja></p>
-  </header>
-  <div id="lands"></div>
+<section class="guide" id="guide" aria-label="作品の一覧">
+  <button type="button" class="btn-list" id="btn-list" aria-expanded="false" aria-controls="lands" data-list>一覧で見る</button>
+  <div id="lands" hidden></div>
   <noscript>
     <ul class="ns-list">
       <li><a href="https://dopareversi.pages.dev/">ドパリバーシ</a></li>
@@ -118,42 +98,6 @@ document.documentElement.classList.add('js');
   </noscript>
 </section>
 
-<!-- ===== 映写館 ===== -->
-<section class="theater" id="theater" aria-labelledby="theater-t">
-  <header class="sec-head">
-    <p class="en">THEATER</p>
-    <h2 id="theater-t">映写館</h2>
-    <p class="sec-lead"><budoux-ja>園のできるまでと、アトラクションの記録映像。</budoux-ja></p>
-  </header>
-  <div class="reels" id="reels"></div>
-</section>
-
-<!-- ===== 整備記録 ===== -->
-<section class="logbook" id="logbook" aria-labelledby="log-t" hidden>
-  <header class="sec-head">
-    <p class="en">MAINTENANCE LOG</p>
-    <h2 id="log-t">整備記録</h2>
-    <p class="sec-lead"><budoux-ja>園の手入れの記録です。作業の記録帳から、自動で届きます。</budoux-ja></p>
-  </header>
-  <ol class="log-list" id="log-list"></ol>
-</section>
-
-<!-- ===== 出口 ===== -->
-<section class="exit" id="exit" aria-labelledby="exit-t">
-  <div class="exit-board">
-    <p class="en">NEXT FLIGHTS</p>
-    <h2 id="exit-t">次の便</h2>
-    <p class="sec-lead"><budoux-ja>お帰りの前に。気が向いたら、次の便へどうぞ。</budoux-ja></p>
-    <ol class="flights" id="flights"></ol>
-  </div>
-  <div class="stub" id="stub">
-    <p class="stub-k">入園チケットの半券</p>
-    <p class="stub-no" id="stub-no">F-0000</p>
-    <p class="stub-d" id="stub-d"></p>
-    <button type="button" class="btn-share" id="share-park">この園を教える</button>
-  </div>
-</section>
-
 </main>
 
 <footer class="foot">
@@ -166,7 +110,7 @@ document.documentElement.classList.add('js');
 <!-- ===== 園の中（模型を触るときの画面） ===== -->
 <div class="park-ui" id="park-ui" hidden>
   <div class="pk-top">
-    <button type="button" class="pk-exit" data-leave aria-label="園を出てガイドに戻る">← ガイド</button>
+    <button type="button" class="pk-exit" data-leave aria-label="園を出て入口に戻る">← 入口</button>
     <div class="pk-title"><b>ササノハ<i>ランド</i></b><span id="pk-clock"></span></div>
     <button type="button" class="pk-help" id="pk-help" aria-expanded="false">遊び方</button>
   </div>
