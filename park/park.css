@@ -294,3 +294,7 @@ body.in-park{overflow:hidden}
 .guide #lands{text-align:left}
 .btn-list{display:inline-flex;align-items:center;padding:12px 22px;border-radius:99px;background:#fff;border:2px solid var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .att-shot .yt{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+/* ゲーム箱への入口（2026-12-10）：入園するの横に白いボタン */
+.btn-enter.btn-games{background:#fff;color:var(--ink);border:2px solid var(--ink);text-decoration:none;box-shadow:0 6px 16px rgba(31,36,48,.12)}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:0 0 10px}
+.foot-links a{color:#fff;white-space:nowrap}

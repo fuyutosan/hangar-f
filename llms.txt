@@ -11,3 +11,7 @@
 ## 作った人
 
 - シロタ（熊猫シロタ）：プログラミング未経験の会社員パンダ。AIといっしょにアプリやゲームを作っている。公式サイト https://shirota.pages.dev/ ・ほかの作品は ササノハランド https://sasanoha-land.pages.dev/
+
+## ゲーム箱（2026-12-10〜）
+- https://sasanoha-land.pages.dev/games/ ： シロタがAIと作った小さなブラウザゲームの箱。1本目は放置ゲーム「笹友キャラバン」（遊び方 https://sasanoha-land.pages.dev/games/caravan/guide/ ）
+- プライバシーポリシー https://sasanoha-land.pages.dev/privacy/ ・運営者 https://sasanoha-land.pages.dev/about/
