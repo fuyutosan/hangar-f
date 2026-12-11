@@ -323,6 +323,23 @@
    "shot": "assets/shots/shirota-hp.jpg",
    "short": "公式HP",
    "push": 1.2
+  },
+  {
+   "id": "sasatomo-caravan",
+   "name": "笹友キャラバン",
+   "land": "play",
+   "kind": "app",
+   "icon": "★",
+   "color": "#ff9a3c",
+   "date": "2026-12-11",
+   "url": "https://sasatomo-caravan.pages.dev/",
+   "go": "見にいく",
+   "one": "パンダさんの隊商といっしょに町をめぐる旅。",
+   "desc": "パンダさんの隊商といっしょに町をめぐる旅。",
+   "short": "笹友キャラバン",
+   "push": 2,
+   "auto": true,
+   "shot": "assets/shots/caravan.webp"
   }
  ],
  "media": [
