@@ -94,7 +94,7 @@
    "icon": "🎋",
    "color": "#a8c93f",
    "date": "2026-07-23",
-   "url": "https://sasatomo-caravan.pages.dev/",
+   "url": "https://shirota-gamebako.pages.dev/caravan/",
    "go": "遊ぶ",
    "one": "パンダさんの隊商と、町をめぐる旅。",
    "desc": "パンダさんたちが世界に元気を配る、ドット×放置×ハクスラのゲーム。るすばん中もキャラバンは旅を続けます。カメラワーク8カットのオープニングと専用のBGMまで作りました。",
@@ -103,6 +103,23 @@
    "yt": "5diwayjSREY",
    "short": "笹友キャラバン",
    "push": 0
+  },
+  {
+   "id": "gamebako",
+   "name": "シロタのゲーム箱",
+   "land": "play",
+   "kind": "game",
+   "icon": "🎮",
+   "color": "#3f8a4e",
+   "date": "2026-12-11",
+   "url": "https://shirota-gamebako.pages.dev/",
+   "go": "箱を開ける",
+   "one": "すきま時間に遊べる 小さなゲームの箱。",
+   "desc": "AIといっしょに作った小さなブラウザゲームを 1本ずつ入れていく箱です。笹友キャラバンも いまはこの箱の中にあります。スマホで開くだけで遊べて 登録もダウンロードもいりません。",
+   "shot": "assets/shots/gamebako.webp",
+   "shotM": "assets/shots/gamebako-m.webp",
+   "short": "ゲーム箱",
+   "push": 1
   },
   {
    "id": "youtube",
